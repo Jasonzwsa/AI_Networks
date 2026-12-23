@@ -18,7 +18,7 @@ function AppShell() {
   if (loading) {
     return (
       <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--mut)' }}>
-        Loading AI Networks Workbook…
+        Loading AI Networks…
       </div>
     );
   }
@@ -26,7 +26,7 @@ function AppShell() {
   if (error) {
     return (
       <div style={{ padding: 40, maxWidth: 640, margin: '0 auto' }}>
-        <h1>Failed to load workbook data</h1>
+        <h1>Failed to load site data</h1>
         <p style={{ color: 'var(--mut)' }}>{error}</p>
       </div>
     );

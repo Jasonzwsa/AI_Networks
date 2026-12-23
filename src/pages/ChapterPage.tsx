@@ -111,7 +111,7 @@ export function ChapterPage() {
     <div className="chapter-layout">
       <article>
         <nav className="breadcrumb" aria-label="Breadcrumb">
-          <Link to="/">Workbook</Link>
+          <Link to="/">Home</Link>
           <span>/</span>
           <span>{chapter.partTitle}</span>
           <span>/</span>

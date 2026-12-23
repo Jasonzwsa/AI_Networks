@@ -42,8 +42,8 @@ export function DiagramsPage() {
         <p className="page-kicker">Interactive Diagram Studio</p>
         <h1 className="page-title">Architecture &amp; Protocol Diagrams ({diagrams.length})</h1>
         <p className="page-sub">
-          Explore every architecture diagram from the workbook with live flow animation, zoom, inspection mode, and
-          fullscreen view — architected for richer step-by-step protocol simulations in future iterations.
+          Explore every architecture and protocol diagram on this website with live flow animation, zoom, inspection
+          mode, and fullscreen view — architected for richer step-by-step protocol simulations in future iterations.
         </p>
       </div>
 

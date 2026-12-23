@@ -47,7 +47,7 @@ export function TopNav() {
           <span className="brand-mark" aria-hidden="true">
             <Network size={18} strokeWidth={2.4} />
           </span>
-          <span>AI Networks Workbook</span>
+          <span>AI Networks</span>
           <span className="brand-badge">Verified</span>
         </Link>
       </div>
@@ -71,7 +71,7 @@ export function TopNav() {
           type="button"
           className="search-trigger"
           onClick={() => setSearchOpen(true)}
-          aria-label="Search workbook (Ctrl+K)"
+          aria-label="Search site (Ctrl+K)"
         >
           <Search size={15} />
           <span className="search-label">Search…</span>

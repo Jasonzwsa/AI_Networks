@@ -27,7 +27,7 @@ export function AuditPage() {
     <div className="page-wrap">
       <div className="page-header">
         <p className="page-kicker">Fact-Check &amp; Reference Verification</p>
-        <h1 className="page-title">Workbook Audit Report</h1>
+        <h1 className="page-title">Content &amp; Reference Audit Report</h1>
         <p className="page-sub">{audit.verdict}</p>
       </div>
 

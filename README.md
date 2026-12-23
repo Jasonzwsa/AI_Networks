@@ -1,6 +1,6 @@
-# AI Networks & Network Security Workbook — Interactive Web Edition
+# AI Networks & Network Security
 
-An interactive, vendor-neutral, fact-checked Node.js (React + TypeScript + Vite) web application built from `AI_Networks_and_Security_Workbook_v4.html`, ready for continuous deployment on Netlify.
+This website aims to cover as much information as possible to build a strong, vendor-neutral understanding of AI networks and network security. Built with Node.js (React + TypeScript + Vite) and pre-configured for continuous deployment on Netlify.
 
 ## What's Inside
 - **71 chapters across 16 parts** (Primers P1–P3 + Chapters 1–68) with lazy-loaded JSON data for fast initial load.
@@ -27,4 +27,4 @@ npm run dev       # Starts Vite dev server
 Connect your GitHub repository (`Jasonzwsa/AI_Networks`) in Netlify and every push to `main` will automatically rebuild and deploy.
 
 ## Architecture for Future Animated Diagrams
-Every diagram renders through `src/components/InteractiveDiagram.tsx` using a stable `diagram.id` (e.g. `diag-hero-fournet`, `diag-collectives-1`, `diag-roce-2`). Future iterations can add a per-ID custom simulator registry (e.g. Ring AllReduce step animator, ECN/PFC buffer watermark simulator, or Clos ECMP vs. packet spraying visualiser) without touching the workbook content pipeline.
+Every diagram renders through `src/components/InteractiveDiagram.tsx` using a stable `diagram.id` (e.g. `diag-hero-fournet`, `diag-collectives-1`, `diag-roce-2`). Future iterations can add a per-ID custom simulator registry (e.g. Ring AllReduce step animator, ECN/PFC buffer watermark simulator, or Clos ECMP vs. packet spraying visualiser) without touching the content pipeline.

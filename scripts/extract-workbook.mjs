@@ -234,6 +234,17 @@ for (const m of mainBody.matchAll(tokenRe)) {
       return `<div data-diagram-id="${diagId}"></div>`;
     });
 
+    // Align extracted prose references from "this workbook" to website wording
+    body = body
+      .replace(/in the rest of this workbook/g, 'across the rest of this website')
+      .replace(/in this workbook/g, 'on this website')
+      .replace(/this workbook's/g, "this website's")
+      .replace(/this workbook&#x27;s/g, 'this website&#x27;s')
+      .replace(/the workbook's/g, "this website's")
+      .replace(/the workbook&#x27;s/g, 'this website&#x27;s');
+    const cleanLead = lead
+      .replace(/in the rest of this workbook/g, 'across the rest of this website')
+      .replace(/in this workbook/g, 'on this website');
     // Rewrite internal chapter links (#ch-xxx -> /chapter/xxx)
     body = body.replace(/href="#ch-([a-z0-9-]+)"/g, 'href="/chapter/$1"');
 
@@ -261,7 +272,7 @@ for (const m of mainBody.matchAll(tokenRe)) {
       numberLabel,
       kick,
       title,
-      lead,
+      lead: cleanLead,
       partId: currentPart?.id || '',
       partTitle: currentPart?.title || '',
       readMinutes,
@@ -304,10 +315,10 @@ for (const m of mainBody.matchAll(tokenRe)) {
       id: slug,
       title: `${numberLabel}: ${title}`,
       part: currentPart?.title || '',
-      snippet: lead.slice(0, 220),
+      snippet: cleanLead.slice(0, 220),
       keywords: [
         title,
-        lead,
+        cleanLead,
         headings.map((h) => h.text).join(' '),
         plain.slice(0, 1200),
       ]
@@ -485,9 +496,9 @@ const sources = [...sourceByKey.values()].sort((a, b) => a.label.localeCompare(b
 // 7. Write all JSON data bundles
 // ---------------------------------------------------------------------------
 const manifest = {
-  title: 'AI Networks & Network Security Workbook',
+  title: 'AI Networks & Network Security',
   subtitle:
-    'A vendor-neutral, fact-checked interactive guide to GPU fabrics, RDMA, RoCEv2, InfiniBand, Ultra Ethernet 1.1, routing, Linux internals, network security, hardware attestation, and cluster delivery.',
+    'This website aims to cover as much information as possible to build a strong, vendor-neutral understanding of AI networks and network security — from how neural networks learn to GPU fabrics, RDMA, RoCEv2, InfiniBand, Ultra Ethernet 1.1, routing, Linux internals, adversarial security, hardware attestation, and cluster delivery.',
   stats: {
     chapters: chaptersMeta.length,
     parts: parts.length,

@@ -80,7 +80,7 @@ export function CommandPalette() {
       className="modal-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label="Search workbook"
+      aria-label="Search site"
       onClick={(e) => {
         if (e.target === e.currentTarget) setSearchOpen(false);
       }}

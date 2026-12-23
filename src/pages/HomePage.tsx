@@ -90,7 +90,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="stats-strip" aria-label="Workbook statistics">
+      <section className="stats-strip" aria-label="Site statistics">
         <div className="stat-card">
           <div className="stat-value">{stats.chapters}</div>
           <div className="stat-label">Chapters across {stats.parts} parts</div>
