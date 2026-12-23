@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const SOURCE_HTML = path.join(ROOT, 'AI_Networks_and_Security_Workbook_v5.html');
+const SOURCE_HTML = path.join(ROOT, 'AI_Networks_and_Security_Workbook_v6.html');
 const OUT_DIR = path.join(ROOT, 'public', 'data');
 const CH_DIR = path.join(OUT_DIR, 'chapters');
 
@@ -362,10 +362,12 @@ const disclaimer = footerM
   : 'Configuration snippets are illustrative and vary by software release; validate them in a lab or digital twin. Product facts are as announced by each vendor. Sources are checked to December 2026.';
 
 function classifySource(url, text) {
+  // IETF Internet-Drafts are work in progress, not RFCs: keep them out of the RFC category
+  if (/datatracker\.ietf\.org\/doc\/(html\/)?draft-/i.test(url)) return 'spec';
   if (/datatracker\.ietf\.org|rfc-editor\.org|\bRFC\s+\d+/i.test(url + ' ' + text)) return 'rfc';
-  if (/arxiv\.org|doi\.org|usenix\.org|sigcomm|csail\.mit\.edu|deeplearningbook|rand\.org|cset|ox\.ac\.uk|iaps\.ai|batteringram/i.test(url + ' ' + text))
+  if (/arxiv\.org|doi\.org|usenix\.org|sigcomm|cs\.fsu\.edu|pmc\.ncbi\.nlm\.nih\.gov|paperieee|csail\.mit\.edu|deeplearningbook|rand\.org|cset|ox\.ac\.uk|iaps\.ai|batteringram/i.test(url + ' ' + text))
     return 'paper';
-  if (/opencompute\.org|ultraethernet\.org|ualinkconsortium|infinibandta|oiforum|nist\.gov|trustedcomputinggroup|dmtf\.org|ieee|chipsalliance|mlcommons|infragraph|cisa\.gov|pmi\.org/i.test(url))
+  if (/opencompute\.org|ultraethernet\.org|mpi-forum\.org|ualinkconsortium|infinibandta|oiforum|nist\.gov|trustedcomputinggroup|dmtf\.org|ieee|chipsalliance|mlcommons|infragraph|cisa\.gov|pmi\.org/i.test(url))
     return 'spec';
   return 'vendor';
 }
@@ -456,7 +458,7 @@ fs.writeFileSync(path.join(OUT_DIR, 'glossary.json'), JSON.stringify(glossary));
 fs.writeFileSync(path.join(OUT_DIR, 'sources.json'), JSON.stringify(sources));
 fs.writeFileSync(path.join(OUT_DIR, 'search-index.json'), JSON.stringify(searchIndex));
 
-console.log('Extraction complete (v5):');
+console.log('Extraction complete (v6):');
 console.log(`  Parts: ${parts.length}, Chapters: ${chaptersMeta.length}`);
 console.log(`  Diagrams: ${allDiagrams.length}`);
 console.log(`  Quiz questions: ${quiz.length}`);

@@ -10,7 +10,7 @@ const CAT_LABELS: Record<Cat, string> = {
   all: 'All Sources',
   rfc: 'IETF RFCs',
   paper: 'Academic Papers & arXiv',
-  spec: 'Industry Specs (UEC / OCP / NIST)',
+  spec: 'Specs & Internet-Drafts (UEC / OCP / MPI / IETF)',
   vendor: 'Vendor Docs & Engineering Blogs',
 };
 
