@@ -7,7 +7,7 @@
   "scripts": {
     "extract": "node scripts/extract-workbook.mjs",
     "dev": "vite",
-    "build": "node scripts/extract-workbook.mjs && tsc -b && vite build",
+    "build": "node scripts/extract-workbook.mjs && tsc -b && vite build && node scripts/build-sw.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },

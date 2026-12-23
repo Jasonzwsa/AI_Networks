@@ -10,6 +10,15 @@ This website aims to cover as much information as possible to build a strong, ve
 - **Glossary (396 terms)** with A–Z jump bar, instant filtering, and direct chapter links.
 - **Primary Sources** across IETF RFCs, academic papers, open specifications, and vendor engineering documentation.
 
+## Install it and read offline
+
+The site is an installable web app. On the first visit a service worker saves every chapter, the quiz, glossary, sources and diagrams (about 2.3 MB before compression), so everything works without a connection afterwards.
+
+- **Android (Chrome) or desktop (Chrome, Edge):** tap the download icon in the top bar, or use the browser menu's *Install app*.
+- **iPhone or iPad (Safari):** tap *Share*, then *Add to Home Screen*.
+
+When online, pages and chapter data are always fetched fresh; the saved copy is used when the network is unavailable or slow. Each deploy changes the service worker's version (`scripts/build-sw.mjs` hashes every file it saves), so installed copies pick up new content automatically and delete the old one. Edit `scripts/sw-template.js`, never `dist/sw.js`.
+
 ## Local Development
 ```bash
 npm install

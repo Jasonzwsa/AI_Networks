@@ -12,8 +12,13 @@ import {
   Menu,
   X,
   CheckCircle2,
+  Download,
+  WifiOff,
 } from 'lucide-react';
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useWorkbook } from '../context/WorkbookContext';
+import { isIos, isStandalone, useInstallPrompt, useOfflineReady, useOnline } from '../pwa';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Overview', icon: BookOpen, end: true },
@@ -28,6 +33,11 @@ export function TopNav() {
   const { manifest, theme, toggleTheme, readChapters, sidebarOpen, setSidebarOpen, setSearchOpen } = useWorkbook();
   const totalChapters = manifest?.stats.chapters ?? 71;
   const readCount = readChapters.size;
+  const { canInstall, install } = useInstallPrompt();
+  const online = useOnline();
+  const offlineReady = useOfflineReady();
+  const [iosHint, setIosHint] = useState(false);
+  const showIosInstall = !canInstall && isIos() && !isStandalone();
 
   return (
     <header className="topbar">
@@ -74,6 +84,42 @@ export function TopNav() {
           <span className="search-label">Search…</span>
           <span className="kbd">Ctrl K</span>
         </button>
+
+        {!online && (
+          <span className="status-pill offline" role="status" title="You are offline: showing the saved copy">
+            <WifiOff size={14} />
+            <span className="status-label">Offline</span>
+          </span>
+        )}
+        {online &&
+          offlineReady &&
+          // Rendered into <body>: the top bar's backdrop blur would otherwise trap a fixed element inside it
+          createPortal(
+            <div className="offline-toast" role="status">
+              <CheckCircle2 size={16} />
+              <span>Saved on this device: every chapter now works offline</span>
+            </div>,
+            document.body,
+          )}
+        {(canInstall || showIosInstall) && (
+          <div className="install-wrap">
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="Install app"
+              title="Install app"
+              aria-expanded={showIosInstall ? iosHint : undefined}
+              onClick={() => (canInstall ? install() : setIosHint((v) => !v))}
+            >
+              <Download size={16} />
+            </button>
+            {iosHint && (
+              <div className="install-hint" role="note">
+                In Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. The app then works offline.
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="progress-pill" title={`${readCount} of ${totalChapters} chapters completed`}>
           <CheckCircle2 size={14} color="var(--good)" />
