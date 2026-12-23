@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { WorkbookProvider, useWorkbook } from './context/WorkbookContext';
 import { TopNav } from './components/TopNav';
 import { Sidebar } from './components/Sidebar';
+import { Footer } from './components/Footer';
 import { CommandPalette } from './components/CommandPalette';
 import { HomePage } from './pages/HomePage';
 import { SkillsMapPage } from './pages/SkillsMapPage';
@@ -47,6 +48,7 @@ function AppShell() {
             <Route path="/sources" element={<SourcesPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          <Footer />
         </main>
       </div>
       <CommandPalette />

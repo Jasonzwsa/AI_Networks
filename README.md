@@ -27,4 +27,9 @@ npm run build     # Typechecks and builds dist/ (auto-extracts if a local source
 Connect your GitHub repository (`Jasonzwsa/AI_Networks`) in Netlify and every push to `main` will automatically rebuild and deploy.
 
 ## Architecture for Future Animated Diagrams
-Every diagram renders through `src/components/InteractiveDiagram.tsx` using a stable `diagram.id` (e.g. `diag-hero-fournet`, `diag-collectives-1`, `diag-roce-2`). Future iterations can add a per-ID custom simulator registry (e.g. Ring AllReduce step animator, ECN/PFC buffer watermark simulator, or Clos ECMP vs. packet spraying visualiser) without touching the content pipeline.
+Every diagram renders through `src/components/InteractiveDiagram.tsx` using a stable `diagram.id` (e.g. `diag-hero-fournet`, `diag-collectives-1`, `diag-roce-2`), with bespoke interactive simulators registered in `src/components/DiagramSimulators.tsx`.
+
+## Community, License & Hosting
+- **License:** Code is licensed under the [MIT License](LICENSE); educational content and diagrams are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- **Code of Conduct:** See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Hosting:** [This site is powered by Netlify](https://www.netlify.com).
