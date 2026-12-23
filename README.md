@@ -3,11 +3,11 @@
 This website aims to cover as much information as possible to build a strong, vendor-neutral understanding of AI networks and network security. Built with Node.js (React + TypeScript + Vite) and pre-configured for continuous deployment on Netlify.
 
 ## What's Inside
-- **71 chapters across 16 parts** (Primers P1–P3 + Chapters 1–68) with lazy-loaded JSON data for fast initial load.
+- **72 chapters across 17 parts** (Primers P1–P3 + Chapters 1–69) with lazy-loaded JSON data for fast initial load.
 - **Better menus & navigation**: Sticky top bar, collapsible multi-part sidebar with per-part progress bars and filter chips (`All`, `Unread`, `Saved`, `Diagrams`), live right-rail **On This Page** scroll-spy TOC, and instant **`Ctrl+K` / `/` Command Palette** search across chapters, glossary terms, and diagrams.
-- **Interactive Diagram Studio (46 SVG diagrams)**: Live **Animate Flow** toggle with speed controls (`0.5×`, `1×`, `2×`), element inspection mode, zoom controls, fullscreen lightbox, and a dedicated `/diagrams` gallery architected for bespoke protocol animations in future iterations.
-- **Quiz Studio (466 verified questions)**: Filter by part, chapter, status (`Unanswered`, `Wrong`, `Correct`, `Flagged`), or launch shuffled 10/25-question drills with persistent browser progress.
-- **Glossary (396 terms)** with A–Z jump bar, instant filtering, and direct chapter links.
+- **Interactive Diagram Studio (48 SVG diagrams)**: Live **Animate Flow** toggle with speed controls (`0.5×`, `1×`, `2×`), element inspection mode, zoom controls, fullscreen lightbox, and a dedicated `/diagrams` gallery architected for bespoke protocol animations in future iterations.
+- **Quiz Studio (486 verified questions)**: Filter by part, chapter, status (`Unanswered`, `Wrong`, `Correct`, `Flagged`), or launch shuffled 10/25-question drills with persistent browser progress.
+- **Glossary (410 terms)** with A–Z jump bar, instant filtering, and direct chapter links.
 - **Primary Sources** across IETF RFCs, academic papers, open specifications, and vendor engineering documentation.
 
 ## Install it and read offline

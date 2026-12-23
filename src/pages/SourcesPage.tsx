@@ -55,7 +55,7 @@ export function SourcesPage() {
         <h1 className="page-title">Primary Sources ({sources.length})</h1>
         <p className="page-sub">
           Standards, IETF RFCs, academic papers, open specifications, and engineering documentation referenced across
-          all 71 chapters.
+          all 72 chapters.
         </p>
       </div>
 

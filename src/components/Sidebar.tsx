@@ -129,7 +129,7 @@ export function Sidebar() {
             <input
               type="text"
               className="sidebar-filter-input"
-              placeholder="Filter 71 chapters…"
+              placeholder="Filter 72 chapters…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Filter chapters"

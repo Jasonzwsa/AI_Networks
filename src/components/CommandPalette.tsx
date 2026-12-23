@@ -93,7 +93,7 @@ export function CommandPalette() {
             ref={inputRef}
             type="text"
             className="cmd-input"
-            placeholder="Search 71 chapters, 396 glossary terms, 46 diagrams (e.g. RoCEv2, RFC 7938, UEC, PFC)…"
+            placeholder="Search 72 chapters, 410 glossary terms, 48 diagrams (e.g. RoCEv2, RFC 7938, UEC, PFC)…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />

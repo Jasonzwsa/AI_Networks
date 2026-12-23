@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const SOURCE_HTML = path.join(ROOT, 'AI_Networks_and_Security_Workbook_v6.html');
+const SOURCE_HTML = path.join(ROOT, 'AI_Networks_and_Security_Workbook_v7.html');
 const OUT_DIR = path.join(ROOT, 'public', 'data');
 const CH_DIR = path.join(OUT_DIR, 'chapters');
 
@@ -458,7 +458,7 @@ fs.writeFileSync(path.join(OUT_DIR, 'glossary.json'), JSON.stringify(glossary));
 fs.writeFileSync(path.join(OUT_DIR, 'sources.json'), JSON.stringify(sources));
 fs.writeFileSync(path.join(OUT_DIR, 'search-index.json'), JSON.stringify(searchIndex));
 
-console.log('Extraction complete (v6):');
+console.log('Extraction complete (v7):');
 console.log(`  Parts: ${parts.length}, Chapters: ${chaptersMeta.length}`);
 console.log(`  Diagrams: ${allDiagrams.length}`);
 console.log(`  Quiz questions: ${quiz.length}`);

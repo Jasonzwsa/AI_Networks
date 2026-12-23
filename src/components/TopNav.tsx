@@ -31,7 +31,7 @@ const NAV_ITEMS = [
 
 export function TopNav() {
   const { manifest, theme, toggleTheme, readChapters, sidebarOpen, setSidebarOpen, setSearchOpen } = useWorkbook();
-  const totalChapters = manifest?.stats.chapters ?? 71;
+  const totalChapters = manifest?.stats.chapters ?? 72;
   const readCount = readChapters.size;
   const { canInstall, install } = useInstallPrompt();
   const online = useOnline();
