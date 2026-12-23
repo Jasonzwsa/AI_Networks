@@ -5,7 +5,7 @@
 
 export const HTML_PATCHES = [
   // =========================================================================
-  // 1. DEFINITE FACTUAL, MATH & CLI ERRORS (11 FIXED)
+  // 1. DEFINITE FACTUAL & MATH ERRORS (9 FIXED)
   // =========================================================================
   {
     id: 'err-01-busbw-8x',
@@ -41,69 +41,6 @@ export const HTML_PATCHES = [
     find: '<p class="cap">Capacities are per chip as announced by each vendor.</p>',
     replace:
       '<p class="cap">Capacities are per chip as announced by each vendor unless noted as a multi-ASIC system (e.g. Quantum-X800 Q3400).</p>',
-  },
-  {
-    id: 'err-04-arista-eos-maintenance-cli',
-    severity: 'error',
-    chapter: 'ch-drain',
-    summary: 'Fix Arista EOS Maintenance Mode CLI hierarchy (groups belong inside maintenance mode)',
-    find: `group interface IG-ET49
-   interface Ethernet49/1
-!
-group bgp BG-ET49
-   neighbor 10.1.49.1
-!
-maintenance
-   unit DRAIN-ET49
-      group interface IG-ET49
-      group bgp BG-ET49
-      quiesce`,
-    replace: `maintenance
-   group interface IG-ET49
-      interface Ethernet49/1
-   !
-   group bgp BG-ET49
-      neighbor 10.1.49.1 vrf default
-   !
-   unit DRAIN-ET49
-      group interface IG-ET49
-      group bgp BG-ET49
-      quiesce`,
-  },
-  {
-    id: 'err-05-nokia-srl-routing-policy',
-    severity: 'error',
-    chapter: 'ch-drain',
-    summary: 'Fix Nokia SR Linux 24.7 routing-policy YANG/CLI hierarchy',
-    find: `routing-policy {
-    policy DRAIN-OUT {
-        default-action {
-            policy-result accept
-            bgp {
-                as-path {
-                    prepend {
-                        as-number 65101
-                        repeat-n 3
-                    }
-                }
-            }
-        }
-    }`,
-    replace: `routing-policy {
-    policy DRAIN-OUT {
-        default-action {
-            accept {
-                bgp {
-                    as-path {
-                        prepend {
-                            as-number 65101
-                            repeat-n 3
-                        }
-                    }
-                }
-            }
-        }
-    }`,
   },
   {
     id: 'err-06-07-bgp-fsm-and-holdtime',
@@ -176,18 +113,10 @@ maintenance
     id: 'imp-02-meta-bag-routed',
     severity: 'imprecision',
     chapter: 'ch-topo',
-    summary: 'Clarify Meta Backend Aggregation (BAG) joins building-scale routed fabrics (not L2) and fix citation to Meta OCP 2025',
+    summary: 'Clarify Meta Backend Aggregation (BAG) bridges building-scale Level-2 routed fabrics across data centres/regions and cite Meta Feb 2026 Prometheus BAG post',
     find: 'Meta describes a back-end aggregation layer joining different L2 fabrics across buildings.<sup class="cite"><a href="https://nvidianews.nvidia.com/news/nvidia-introduces-spectrum-xgs-ethernet-to-connect-distributed-data-centers-into-giga-scale-ai-super-factories" target="_blank" rel="noopener" title="NVIDIA: Spectrum-XGS Ethernet for scale-across (August 2025)">[7]</a></sup>\u2009<sup class="cite"><a href="https://www.broadcom.com/company/news/resources/media-kits/networking-for-ai-ethernet-scale-up-scale-out-2025" target="_blank" rel="noopener" title="Broadcom: Ethernet scale-up and scale-out (Jericho4, Tomahawk Ultra, SUE)">[8]</a></sup>',
     replace:
-      'Meta describes a Backend Aggregation (BAG) layer joining building-scale routed fabrics (DSF and NSF) across buildings via eBGP/UCMP.<sup class="cite"><a href="https://engineering.fb.com/2025/10/13/data-infrastructure/ocp-summit-2025-the-open-future-of-networking-hardware-for-ai/" target="_blank" rel="noopener" title="Meta: OCP Summit 2025, the open future of networking hardware for AI">[4]</a></sup> (NVIDIA Spectrum-XGS<sup class="cite"><a href="https://nvidianews.nvidia.com/news/nvidia-introduces-spectrum-xgs-ethernet-to-connect-distributed-data-centers-into-giga-scale-ai-super-factories" target="_blank" rel="noopener" title="NVIDIA: Spectrum-XGS Ethernet for scale-across (August 2025)">[7]</a></sup> and Broadcom Jericho4<sup class="cite"><a href="https://www.broadcom.com/company/news/resources/media-kits/networking-for-ai-ethernet-scale-up-scale-out-2025" target="_blank" rel="noopener" title="Broadcom: Ethernet scale-up and scale-out (Jericho4, Tomahawk Ultra, SUE)">[8]</a></sup> similarly target scale-across links.)',
-  },
-  {
-    id: 'imp-03-rfc7938-authors',
-    severity: 'imprecision',
-    chapter: 'ch-routing',
-    summary: 'Credit all three RFC 7938 authors (Facebook, Arista, and Microsoft)',
-    find: 'written by engineers from Facebook and Arista, 2016',
-    replace: 'written by engineers from Facebook, Arista and Microsoft, 2016',
+      'Meta describes a Backend Aggregation (BAG) layer joining building-scale Level-2 routed fabrics (DSF and NSF) across multiple data centres and regions via eBGP/UCMP.<sup class="cite"><a href="https://engineering.fb.com/2026/02/09/data-center-engineering/building-prometheus-how-backend-aggregation-enables-gigawatt-scale-ai-clusters/" target="_blank" rel="noopener" title="Meta: Building Prometheus — How Backend Aggregation Enables Gigawatt-Scale AI Clusters (Feb 2026)">[11]</a></sup> (NVIDIA Spectrum-XGS<sup class="cite"><a href="https://nvidianews.nvidia.com/news/nvidia-introduces-spectrum-xgs-ethernet-to-connect-distributed-data-centers-into-giga-scale-ai-super-factories" target="_blank" rel="noopener" title="NVIDIA: Spectrum-XGS Ethernet for scale-across (August 2025)">[7]</a></sup> and Broadcom Jericho4<sup class="cite"><a href="https://www.broadcom.com/company/news/resources/media-kits/networking-for-ai-ethernet-scale-up-scale-out-2025" target="_blank" rel="noopener" title="Broadcom: Ethernet scale-up and scale-out (Jericho4, Tomahawk Ultra, SUE)">[8]</a></sup> similarly target scale-across links.)',
   },
   {
     id: 'imp-04-vxlan-mtu',
@@ -206,13 +135,13 @@ maintenance
     replace: 'on chips whose total shared buffer is tens to a few hundred megabytes (e.g., 32–82 MB on older 12.8T–25.6T ASICs, up to 165–267 MB on Tomahawk 5/6)',
   },
   {
-    id: 'imp-06-ibdump-deprecated',
+    id: 'imp-06-ibdump-sniffer',
     severity: 'imprecision',
     chapter: 'ch-cr-flow',
-    summary: 'Note ibdump is deprecated on modern mlx5 NICs; use RDMA-enabled tcpdump -i mlx5_0',
+    summary: 'Add modern RDMA-capable tcpdump -i mlx5_0 (NVIDIA Offloaded Traffic Sniffer) alongside ibdump',
     find: 'Use switch mirroring or the NIC vendor&#x27;s tools (for example <code>ibdump</code> on NVIDIA NICs).',
     replace:
-      'Use switch mirroring or RDMA-capable <code>tcpdump -i mlx5_0</code> on modern kernels (≥ 4.9 with RDMA-enabled libpcap; legacy <code>ibdump</code> is deprecated on ConnectX-4/mlx5 and newer).',
+      'Use switch mirroring, <code>ibdump</code>, or RDMA-capable <code>tcpdump -i mlx5_0</code> (NVIDIA Offloaded Traffic Sniffer on ConnectX-4/mlx5 and newer).',
   },
   {
     id: 'imp-07-rp-filter-max',
@@ -431,6 +360,12 @@ maintenance
 
 // Additional verified primary references added to chapters where key claims lacked authoritative sources
 export const EXTRA_CHAPTER_REFS = {
+  'ch-topo': [
+    {
+      label: 'Meta Engineering: Building Prometheus — How Backend Aggregation Enables Gigawatt-Scale AI Clusters (Feb 2026)',
+      url: 'https://engineering.fb.com/2026/02/09/data-center-engineering/building-prometheus-how-backend-aggregation-enables-gigawatt-scale-ai-clusters/',
+    },
+  ],
   'ch-roce': [
     {
       label: 'Zhu et al.: Congestion Control for Large-Scale RDMA Deployments (DCQCN, SIGCOMM 2015)',

@@ -347,11 +347,20 @@ const quiz = quizRawParts.map((chunk, idx) => {
   const fbM = body.match(/<div class="fb"[^>]*><p class="verdict"><\/p><p>([\s\S]*?)<\/p>/);
   let explanation = fbM ? stripTags(fbM[1]) : '';
 
-  // Apply minor audit precision fixes on quiz explanations/options
+  // Apply verified factual & precision fixes on quiz questions/explanations
   if (id === 'q166' && options[0]?.includes('254 or 255')) {
     options[0] = 'That BGP packets arrive with TTL 255 (single-hop RFC 5082; or 254–255 with 1-hop tolerance)';
     explanation =
       'RFC 5082 (GTSM) sends with TTL 255 and accepts TTL 255 on strictly directly connected single-hop peers (or ≥ 255 − hops, e.g. 254–255 for 1-hop tolerance), blocking remote spoofing.';
+  }
+  if (id === 'q214' && options[3]?.includes('encrypts the whole payload')) {
+    options[3] = 'TACACS+ uses TCP 49, separates AAA, and authorises per command (legacy body is MD5-obfuscated; use TLS 1.3 per RFC 9887)';
+    explanation =
+      'TACACS+ runs on TCP 49 and separates authentication, authorisation and accounting with per-command authorisation. Per RFC 8907 §10.1, legacy TACACS+ only MD5-obfuscates the body (no integrity protection), so modern deployments wrap it in TLS 1.3 (RFC 9887, TCP 300) or IPsec.';
+  }
+  if (id === 'q229' && explanation.includes('rnr_nak_retry_err')) {
+    explanation =
+      "The receiver returns an RNR NAK and the sender retries (recoverable RNR NAKs received are counted in rnr_nak_retry_err); if the RNR retry limit runs out, the sender's QP fails to Error state with completion status IBV_WC_RNR_RETRY_EXC_ERR.";
   }
   if (id === 'q405' && options[0]?.includes('over RDMA')) {
     options[0] = 'Moves data directly between storage and GPU memory (local NVMe PCIe DMA or remote RDMA), bypassing the CPU';
@@ -520,7 +529,7 @@ const auditData = {
   auditedDate: '2026-12-23',
   sourceFile: 'AI_Networks_and_Security_Workbook_v4.html',
   verdict:
-    'High technical accuracy with zero fabricated RFCs, arXiv IDs, or vendor URLs, and 448/448 verified quiz answer keys. 11 definite factual/CLI/math errors, 22 technical imprecisions, and citation/URL hygiene improvements have been applied to this interactive edition.',
+    'High technical accuracy with zero fabricated RFCs, arXiv IDs, or vendor URLs, and 448/448 verified quiz answer keys. Following dual-review cross-verification against primary RFCs and vendor manuals, 9 confirmed factual/math errors (plus 2 matching quiz cards Q214 & Q229), 21 technical precision refinements, and citation/URL hygiene improvements have been applied.',
   stats: manifest.stats,
   patches: patchResults,
   extraChapterRefsCount: Object.values(EXTRA_CHAPTER_REFS).reduce((acc, a) => acc + a.length, 0),
