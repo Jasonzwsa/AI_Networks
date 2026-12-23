@@ -9,7 +9,7 @@ This website aims to cover as much information as possible to build a strong, ve
 - **Engineering Calculators (`/calculators`)**: Four live interactive calculators covering Clos Fabric Sizing, Collectives & Ring AllReduce (`algbw`/`busbw`), LLM Memory / KV Cache / Decode Speed, and RoCEv2 BDP / PFC Headroom / `NCCL_IB_TC` DSCP conversion.
 - **Quiz Studio (503 verified questions)**: Filter by part, chapter, status (`Unanswered`, `Wrong`, `Correct`, `Flagged`), or launch shuffled 10/25-question drills with persistent browser progress.
 - **Glossary (425 terms)** with A–Z jump bar, instant filtering, and direct chapter links.
-- **Primary Sources (284 references)** categorized across IETF RFCs, academic papers, open specifications, vendor engineering documentation, and press/analyst reports.
+- **Primary Sources (286 references)** categorized across IETF RFCs, academic papers, open specifications, vendor engineering documentation, and press/analyst reports.
 
 ## Install it and read offline
 
