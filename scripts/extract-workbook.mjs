@@ -6,6 +6,15 @@ const SOURCE_HTML = path.join(ROOT, 'AI_Networks_and_Security_Workbook_v5.html')
 const OUT_DIR = path.join(ROOT, 'public', 'data');
 const CH_DIR = path.join(OUT_DIR, 'chapters');
 
+if (!fs.existsSync(SOURCE_HTML)) {
+  if (fs.existsSync(path.join(OUT_DIR, 'manifest.json'))) {
+    console.log('Source HTML not present; using committed public/data/ JSON bundles.');
+    process.exit(0);
+  }
+  console.error('Error: Neither source HTML nor public/data/manifest.json found.');
+  process.exit(1);
+}
+
 fs.mkdirSync(CH_DIR, { recursive: true });
 
 function decodeEntities(str) {

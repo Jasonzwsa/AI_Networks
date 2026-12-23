@@ -6,5 +6,4 @@ dist
 *.tsbuildinfo
 .env
 .env.*
-public/data/
-AI_Networks_and_Security_Workbook_v4.html
+AI_Networks_and_Security_Workbook_*.html

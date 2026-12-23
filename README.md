@@ -13,8 +13,8 @@ This website aims to cover as much information as possible to build a strong, ve
 ## Local Development
 ```bash
 npm install
-npm run extract   # Parses AI_Networks_and_Security_Workbook_v5.html into lazy-loaded JSON bundles
-npm run dev       # Starts Vite dev server
+npm run dev       # Starts Vite dev server using public/data/
+npm run build     # Typechecks and builds dist/ (auto-extracts if a local source HTML is present)
 ```
 
 ## Production Build & Netlify Deployment
