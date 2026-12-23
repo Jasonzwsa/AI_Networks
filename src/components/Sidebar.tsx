@@ -8,6 +8,8 @@ import {
   CheckCircle2,
   Bookmark,
   Network,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useWorkbook } from '../context/WorkbookContext';
 
@@ -23,7 +25,7 @@ const MOBILE_LINKS = [
 ];
 
 export function Sidebar() {
-  const { manifest, readChapters, bookmarks, sidebarOpen, setSidebarOpen } = useWorkbook();
+  const { manifest, readChapters, bookmarks, sidebarOpen, setSidebarOpen, theme, toggleTheme } = useWorkbook();
   const { slug: activeSlug } = useParams();
   const location = useLocation();
 
@@ -110,6 +112,15 @@ export function Sidebar() {
               {item.label}
             </NavLink>
           ))}
+          <button
+            type="button"
+            className="chip"
+            onClick={toggleTheme}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 5, marginLeft: 'auto' }}
+          >
+            {theme === 'dark' ? <Sun size={12} /> : <Moon size={12} />}
+            <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
+          </button>
         </div>
 
         <div className="sidebar-header">

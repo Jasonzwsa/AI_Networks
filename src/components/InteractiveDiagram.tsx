@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Play,
@@ -10,8 +10,10 @@ import {
   X,
   MousePointerClick,
   Sparkles,
+  Activity,
 } from 'lucide-react';
 import type { DiagramData } from '../types';
+import { getDiagramSimulator } from './DiagramSimulators';
 
 interface InteractiveDiagramProps {
   diagram: DiagramData;
@@ -20,26 +22,93 @@ interface InteractiveDiagramProps {
   compact?: boolean;
 }
 
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 /**
- * Animation-ready diagram wrapper.
- * Supports live SVG signal-flow animation, speed control, interactive node highlighting,
- * zoom controls, and fullscreen lightbox mode — and exposes diagram.id so bespoke
- * step-by-step interactive simulators can be registered per diagram in future iterations.
+ * Enhances any static SVG architecture diagram with live glowing packet particles
+ * traveling along its <line> and <path> edges using native SVG <animateMotion>.
  */
+function enhanceSvgWithPackets(rawSvg: string, animated: boolean, speed: number): string {
+  if (!animated) return rawSvg;
+
+  type Edge = { path: string; kind: 'hl' | 'ln' | 'lm'; priority: number };
+  const edges: Edge[] = [];
+
+  // Extract <line> elements with edge classes
+  for (const m of rawSvg.matchAll(/<line\b([^>]*)\/>/g)) {
+    const attrs = m[1];
+    const cls = attrs.match(/class="([^"]+)"/)?.[1] || '';
+    const x1 = attrs.match(/x1="([^"]+)"/)?.[1];
+    const y1 = attrs.match(/y1="([^"]+)"/)?.[1];
+    const x2 = attrs.match(/x2="([^"]+)"/)?.[1];
+    const y2 = attrs.match(/y2="([^"]+)"/)?.[1];
+    if (!x1 || !y1 || !x2 || !y2) continue;
+    const len = Math.hypot(Number(x2) - Number(x1), Number(y2) - Number(y1));
+    if (len < 18) continue;
+
+    if (/\bhl\b/.test(cls)) {
+      edges.push({ path: `M ${x1} ${y1} L ${x2} ${y2}`, kind: 'hl', priority: 1 });
+    } else if (/\bln\b/.test(cls)) {
+      edges.push({ path: `M ${x1} ${y1} L ${x2} ${y2}`, kind: 'ln', priority: 2 });
+    } else if (/\blm\b/.test(cls)) {
+      edges.push({ path: `M ${x1} ${y1} L ${x2} ${y2}`, kind: 'lm', priority: 3 });
+    }
+  }
+
+  // Extract <path> elements with edge classes (skip tiny arrow markers inside <defs>)
+  const svgNoDefs = rawSvg.replace(/<defs>[\s\S]*?<\/defs>/g, '');
+  for (const m of svgNoDefs.matchAll(/<path\b([^>]*)\/>/g)) {
+    const attrs = m[1];
+    const cls = attrs.match(/class="([^"]+)"/)?.[1] || '';
+    const d = attrs.match(/d="([^"]+)"/)?.[1];
+    if (!d || d.length < 6) continue;
+    if (/\bhl\b/.test(cls)) {
+      edges.push({ path: d, kind: 'hl', priority: 1 });
+    } else if (/\bln\b/.test(cls)) {
+      edges.push({ path: d, kind: 'ln', priority: 2 });
+    } else if (/\blm\b/.test(cls)) {
+      edges.push({ path: d, kind: 'lm', priority: 3 });
+    }
+  }
+
+  if (edges.length === 0) return rawSvg;
+
+  // Prioritise highlighted and primary edges, cap to 18 simultaneous packets for visual clarity
+  edges.sort((a, b) => a.priority - b.priority);
+  const selected = edges.slice(0, 18);
+
+  const particles = selected
+    .map((e, i) => {
+      const baseDur = e.kind === 'hl' ? 1.5 : e.kind === 'ln' ? 1.9 : 2.5;
+      const dur = (baseDur / speed).toFixed(2);
+      const begin = ((i * 0.27) % baseDur).toFixed(2);
+      const r = e.kind === 'hl' ? 4.2 : e.kind === 'ln' ? 3.4 : 2.7;
+      return `<circle r="${r}" class="dg-packet dg-packet-${e.kind}"><animateMotion dur="${dur}s" begin="${begin}s" repeatCount="indefinite" path="${e.path}"/></circle>`;
+    })
+    .join('');
+
+  return rawSvg.replace(/<\/svg>\s*$/, `<g class="dg-packet-layer" aria-hidden="true">${particles}</g></svg>`);
+}
+
 export function InteractiveDiagram({
   diagram,
-  defaultAnimated = false,
+  defaultAnimated = true,
   showChapterLink = false,
   compact = false,
 }: InteractiveDiagramProps) {
-  const [animated, setAnimated] = useState(defaultAnimated);
+  const Simulator = getDiagramSimulator(diagram.id);
+  const [viewMode, setViewMode] = useState<'sim' | 'svg'>(() => (Simulator ? 'sim' : 'svg'));
+  const [animated, setAnimated] = useState(() => defaultAnimated && !prefersReducedMotion());
   const [speed, setSpeed] = useState<number>(1);
   const [zoom, setZoom] = useState<number>(1);
   const [inspectMode, setInspectMode] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
 
   useEffect(() => {
-    setAnimated(defaultAnimated);
+    setAnimated(defaultAnimated && !prefersReducedMotion());
   }, [defaultAnimated]);
 
   useEffect(() => {
@@ -54,20 +123,50 @@ export function InteractiveDiagram({
     return () => window.removeEventListener('keydown', onKey);
   }, [fullscreen]);
 
+  const enhancedSvg = useMemo(
+    () => enhanceSvgWithPackets(diagram.svg, animated, speed),
+    [diagram.svg, animated, speed],
+  );
+
   const animStyle = {
     '--anim-dur': `${(1.4 / speed).toFixed(2)}s`,
   } as CSSProperties;
 
+  const isSimActive = Boolean(Simulator && viewMode === 'sim');
+
   const renderControls = (isModal = false) => (
     <div className="diagram-controls">
+      {Simulator && (
+        <div className="mode-tabs" role="tablist" aria-label="Diagram view mode">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'sim'}
+            className={`mode-tab${viewMode === 'sim' ? ' active' : ''}`}
+            onClick={() => setViewMode('sim')}
+          >
+            Interactive Sim
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'svg'}
+            className={`mode-tab${viewMode === 'svg' ? ' active' : ''}`}
+            onClick={() => setViewMode('svg')}
+          >
+            Vector Diagram
+          </button>
+        </div>
+      )}
+
       <button
         type="button"
         className={`btn btn-sm${animated ? ' btn-primary' : ''}`}
         onClick={() => setAnimated((a) => !a)}
-        title="Toggle live packet/signal flow animation"
+        title="Toggle live animation"
       >
         {animated ? <Pause size={13} /> : <Play size={13} />}
-        <span>{animated ? 'Pause Flow' : 'Animate Flow'}</span>
+        <span>{animated ? 'Pause' : 'Animate'}</span>
       </button>
 
       {animated && (
@@ -82,7 +181,7 @@ export function InteractiveDiagram({
         </button>
       )}
 
-      {!compact && (
+      {!isSimActive && !compact && (
         <button
           type="button"
           className={`btn btn-sm${inspectMode ? ' btn-good' : ''}`}
@@ -94,40 +193,44 @@ export function InteractiveDiagram({
         </button>
       )}
 
-      <button
-        type="button"
-        className="btn btn-sm"
-        onClick={() => setZoom((z) => Math.max(0.7, Number((z - 0.15).toFixed(2))))}
-        aria-label="Zoom out"
-        title="Zoom out"
-      >
-        <ZoomOut size={13} />
-      </button>
+      {!isSimActive && (
+        <>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => setZoom((z) => Math.max(0.7, Number((z - 0.15).toFixed(2))))}
+            aria-label="Zoom out"
+            title="Zoom out"
+          >
+            <ZoomOut size={13} />
+          </button>
 
-      <button
-        type="button"
-        className="btn btn-sm"
-        onClick={() => setZoom(1)}
-        title="Reset zoom"
-        style={{ minWidth: 48 }}
-      >
-        {Math.round(zoom * 100)}%
-      </button>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => setZoom(1)}
+            title="Reset zoom"
+            style={{ minWidth: 46 }}
+          >
+            {Math.round(zoom * 100)}%
+          </button>
 
-      <button
-        type="button"
-        className="btn btn-sm"
-        onClick={() => setZoom((z) => Math.min(2, Number((z + 0.15).toFixed(2))))}
-        aria-label="Zoom in"
-        title="Zoom in"
-      >
-        <ZoomIn size={13} />
-      </button>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => setZoom((z) => Math.min(2, Number((z + 0.15).toFixed(2))))}
+            aria-label="Zoom in"
+            title="Zoom in"
+          >
+            <ZoomIn size={13} />
+          </button>
 
-      {zoom !== 1 && (
-        <button type="button" className="btn btn-sm" onClick={() => setZoom(1)} aria-label="Reset zoom">
-          <RotateCcw size={13} />
-        </button>
+          {zoom !== 1 && (
+            <button type="button" className="btn btn-sm" onClick={() => setZoom(1)} aria-label="Reset zoom">
+              <RotateCcw size={13} />
+            </button>
+          )}
+        </>
       )}
 
       {isModal ? (
@@ -151,26 +254,34 @@ export function InteractiveDiagram({
 
   const stageClass = `diagram-stage${animated ? ' diagram-animated' : ''}${inspectMode ? ' diagram-inspect' : ''}`;
 
+  const renderBody = () =>
+    isSimActive && Simulator ? (
+      <Simulator animated={animated} speed={speed} />
+    ) : (
+      <div className={stageClass} style={animStyle}>
+        <div
+          className="diagram-stage-inner"
+          style={{
+            transform: `scale(${zoom})`,
+            width: zoom > 1 ? `${zoom * 100}%` : '100%',
+          }}
+          dangerouslySetInnerHTML={{ __html: enhancedSvg }}
+        />
+      </div>
+    );
+
   return (
     <>
       <figure className="diagram-card" data-diagram-id={diagram.id}>
         <div className="diagram-toolbar">
           <div className="diagram-title-wrap">
+            {Simulator && <Activity size={14} color="var(--brand)" />}
             <span>{diagram.title}</span>
           </div>
           {renderControls(false)}
         </div>
 
-        <div className={stageClass} style={animStyle}>
-          <div
-            className="diagram-stage-inner"
-            style={{
-              transform: `scale(${zoom})`,
-              width: zoom > 1 ? `${zoom * 100}%` : '100%',
-            }}
-            dangerouslySetInnerHTML={{ __html: diagram.svg }}
-          />
-        </div>
+        {renderBody()}
 
         {(diagram.caption || showChapterLink) && (
           <figcaption className="diagram-caption">
@@ -208,13 +319,7 @@ export function InteractiveDiagram({
               </div>
               {renderControls(true)}
             </div>
-            <div className={stageClass} style={{ ...animStyle, flex: 1, padding: 24 }}>
-              <div
-                className="diagram-stage-inner"
-                style={{ transform: `scale(${zoom})` }}
-                dangerouslySetInnerHTML={{ __html: diagram.svg }}
-              />
-            </div>
+            <div style={{ flex: 1, overflow: 'auto' }}>{renderBody()}</div>
             {diagram.caption && (
               <div className="diagram-caption">
                 <span>{diagram.caption}</span>

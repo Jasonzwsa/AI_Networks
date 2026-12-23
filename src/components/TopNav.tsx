@@ -82,15 +82,28 @@ export function TopNav() {
           </span>
         </div>
 
-        <button
-          type="button"
-          className="icon-btn"
-          onClick={toggleTheme}
-          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-          title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-        >
-          {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
-        </button>
+        <div className="theme-switch" role="group" aria-label="Color theme">
+          <button
+            type="button"
+            className={`theme-switch-btn${theme === 'light' ? ' active' : ''}`}
+            onClick={() => theme !== 'light' && toggleTheme()}
+            aria-pressed={theme === 'light'}
+            title="Light mode"
+          >
+            <Sun size={14} />
+            <span className="theme-label">Light</span>
+          </button>
+          <button
+            type="button"
+            className={`theme-switch-btn${theme === 'dark' ? ' active' : ''}`}
+            onClick={() => theme !== 'dark' && toggleTheme()}
+            aria-pressed={theme === 'dark'}
+            title="Dark mode"
+          >
+            <Moon size={14} />
+            <span className="theme-label">Dark</span>
+          </button>
+        </div>
       </div>
     </header>
   );

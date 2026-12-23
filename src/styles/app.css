@@ -83,6 +83,7 @@ body {
   font: 15.5px/1.65 var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 a {
@@ -269,6 +270,51 @@ code {
   background: var(--panel);
   border-color: var(--line-strong);
   color: var(--ink);
+}
+
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  gap: 2px;
+}
+
+.theme-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--mut);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.theme-switch-btn:hover {
+  color: var(--ink);
+}
+
+.theme-switch-btn.active {
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 560px) {
+  .theme-switch-btn .theme-label {
+    display: none;
+  }
+  .theme-switch-btn {
+    padding: 0 7px;
+  }
 }
 
 .mobile-menu-btn {
@@ -1337,7 +1383,7 @@ code {
 .dg .dot { stroke-dasharray: 2 4; }
 .dg .mk { fill: var(--ink); }
 
-/* Flow Animation Mode (foundation for richer per-diagram animations) */
+/* Flow Animation Mode & Packet Particles */
 @keyframes dgFlowDash {
   from { stroke-dashoffset: 48; }
   to { stroke-dashoffset: 0; }
@@ -1372,6 +1418,103 @@ code {
 
 .diagram-animated .dg .bxa {
   animation: dgPulseBox 2.2s ease-in-out infinite;
+}
+
+.dg-packet {
+  pointer-events: none;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+
+.dg-packet-hl {
+  fill: var(--acc);
+  color: var(--acc);
+}
+
+.dg-packet-ln {
+  fill: var(--brand);
+  color: var(--brand);
+}
+
+.dg-packet-lm {
+  fill: var(--good);
+  color: var(--good);
+}
+
+/* Interactive Protocol Simulators */
+.sim-wrap {
+  padding: 16px;
+  background: var(--bg);
+}
+
+.sim-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+}
+
+.sim-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.sim-metric {
+  flex: 1 1 130px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+}
+
+.sim-metric strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.sim-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+}
+
+.mode-tabs {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  gap: 2px;
+}
+
+.mode-tab {
+  height: 28px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mode-tab.active {
+  background: var(--brand);
+  color: #ffffff;
 }
 
 .diagram-inspect .dg rect:hover,
