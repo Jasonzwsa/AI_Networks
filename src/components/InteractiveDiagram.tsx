@@ -94,7 +94,7 @@ function enhanceSvgWithPackets(rawSvg: string, animated: boolean, speed: number)
       const dur = (baseDur / speed).toFixed(2);
       const begin = ((i * 0.27) % baseDur).toFixed(2);
       const r = e.kind === 'hl' ? 4.2 : e.kind === 'ln' ? 3.4 : 2.7;
-      return `<circle r="${r}" class="dg-packet dg-packet-${e.kind}"><animateMotion dur="${dur}s" begin="${begin}s" repeatCount="indefinite" path="${e.path}"/></circle>`;
+      return `<circle r="${r}" class="dg-packet dg-packet-${e.kind}"><animateMotion dur="${dur}s" begin="-${begin}s" repeatCount="indefinite" path="${e.path}"/></circle>`;
     })
     .join('');
 

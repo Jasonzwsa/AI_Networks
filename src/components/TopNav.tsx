@@ -67,6 +67,7 @@ export function TopNav() {
             key={to}
             to={to}
             end={end}
+            title={label}
             className={({ isActive }) => `topnav-link${isActive ? ' active' : ''}`}
           >
             <Icon size={15} />

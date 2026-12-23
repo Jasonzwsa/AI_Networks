@@ -411,6 +411,27 @@ code {
   display: none;
 }
 
+@media (max-width: 1440px) {
+  .theme-switch-btn .theme-label {
+    display: none;
+  }
+  .theme-switch-btn {
+    padding: 0 7px;
+  }
+}
+
+/* Between tablet and small laptop, show the section links as icons only (text stays for screen readers) */
+@media (min-width: 961px) and (max-width: 1320px) {
+  .topnav-link span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 @media (max-width: 1120px) {
   .brand-badge,
   .progress-pill {
