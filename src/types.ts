@@ -26,6 +26,7 @@ export interface ChapterMeta {
   kick: string;
   title: string;
   lead: string;
+  leadHtml?: string;
   partId: string;
   partTitle: string;
   readMinutes: number;
@@ -47,6 +48,7 @@ export interface DiagramData {
   index?: number;
   title: string;
   caption: string;
+  captionHtml?: string;
   viewBox: string;
   svg: string;
   chapterSlug: string;
@@ -83,6 +85,9 @@ export interface Manifest {
   subtitle: string;
   stats: SiteStats;
   heroDiagram: DiagramData;
+  checkingClaimHtml: string;
+  creditsHtml: string;
+  disclaimer: string;
   skillsMap: SkillsMapEntry[];
   parts: PartSummary[];
   chapters: ChapterMeta[];

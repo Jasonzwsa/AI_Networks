@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { ExternalLink, Search } from 'lucide-react';
 import { useWorkbook } from '../context/WorkbookContext';
 import type { SourceItem } from '../types';
@@ -14,14 +15,23 @@ const CAT_LABELS: Record<Cat, string> = {
 };
 
 export function SourcesPage() {
-  const { loadSources } = useWorkbook();
+  const { manifest, loadSources } = useWorkbook();
   const [sources, setSources] = useState<SourceItem[]>([]);
   const [category, setCategory] = useState<Cat>('all');
   const [query, setQuery] = useState('');
+  const location = useLocation();
 
   useEffect(() => {
     loadSources().then(setSources).catch(() => {});
   }, [loadSources]);
+
+  useEffect(() => {
+    if (location.hash === '#credits' && sources.length > 0) {
+      setTimeout(() => {
+        document.getElementById('credits')?.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    }
+  }, [location.hash, sources.length]);
 
   const counts = useMemo(() => {
     const map: Record<Cat, number> = { all: sources.length, rfc: 0, paper: 0, spec: 0, vendor: 0 };
@@ -41,13 +51,21 @@ export function SourcesPage() {
   return (
     <div className="page-wrap">
       <div className="page-header">
-        <p className="page-kicker">Bibliography</p>
+        <p className="page-kicker">Bibliography &amp; Attribution</p>
         <h1 className="page-title">Primary Sources ({sources.length})</h1>
         <p className="page-sub">
           Standards, IETF RFCs, academic papers, open specifications, and engineering documentation referenced across
           all 71 chapters.
         </p>
       </div>
+
+      {manifest?.checkingClaimHtml && (
+        <div
+          className="card prose"
+          style={{ marginBottom: 20, borderLeft: '4px solid var(--brand)' }}
+          dangerouslySetInnerHTML={{ __html: manifest.checkingClaimHtml }}
+        />
+      )}
 
       <div className="filter-bar">
         <div style={{ position: 'relative', flex: '1 1 260px', maxWidth: 400 }}>
@@ -112,6 +130,13 @@ export function SourcesPage() {
           </div>
         ))}
       </div>
+
+      {manifest?.creditsHtml && (
+        <section id="credits" className="card prose" style={{ marginTop: 32 }}>
+          <h2 style={{ margin: '0 0 12px', fontSize: 22, fontWeight: 800 }}>Credits and licences</h2>
+          <div dangerouslySetInnerHTML={{ __html: manifest.creditsHtml }} />
+        </section>
+      )}
     </div>
   );
 }

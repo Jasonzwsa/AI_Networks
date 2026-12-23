@@ -19,6 +19,14 @@ export function SkillsMapPage() {
         </p>
       </div>
 
+      {manifest.checkingClaimHtml && (
+        <div
+          className="card prose"
+          style={{ marginBottom: 20, borderLeft: '4px solid var(--brand)' }}
+          dangerouslySetInnerHTML={{ __html: manifest.checkingClaimHtml }}
+        />
+      )}
+
       <div style={{ display: 'grid', gap: 14 }}>
         {manifest.skillsMap.map((row, idx) => {
           const totalMin = row.chapters.reduce((acc, c) => acc + (chMap.get(c.slug)?.readMinutes || 4), 0);

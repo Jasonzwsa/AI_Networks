@@ -47,7 +47,8 @@ function alignWebsiteWording(str) {
     .replace(/this workbook&#x27;s/gi, 'this website&#x27;s')
     .replace(/the workbook's/gi, "this website's")
     .replace(/the workbook&#x27;s/gi, 'this website&#x27;s')
-    .replace(/for this workbook/gi, 'for this website');
+    .replace(/for this workbook/gi, 'for this website')
+    .replace(/This workbook was written/g, 'This website was written');
 }
 
 let html = fs.readFileSync(SOURCE_HTML, 'utf8');
@@ -67,6 +68,8 @@ const heroSvg = heroSvgMatch ? heroSvgMatch[1] : '';
 const mapStart = html.indexOf('<div class="part" id="map">');
 const firstPartStart = html.indexOf('<div class="part" id="part-');
 const mapHtml = html.slice(mapStart, firstPartStart);
+const checkingClaimM = mapHtml.match(/<p><strong>Checking a claim\.<\/strong>[\s\S]*?<\/p>/);
+const checkingClaimHtml = checkingClaimM ? alignWebsiteWording(checkingClaimM[0]) : '';
 const skillsMap = [];
 for (const row of mapHtml.matchAll(/<tr><td>([\s\S]*?)<\/td><td>([\s\S]*?)<\/td><\/tr>/g)) {
   const area = stripTags(row[1]);
@@ -144,6 +147,9 @@ for (const m of mainBody.matchAll(tokenRe)) {
     const kick = kickM ? stripTags(kickM[1]) : '';
     const numberLabel = kick.split('·')[0].trim();
     const title = titleM ? stripTags(titleM[1]) : slug;
+    const leadHtml = leadM
+      ? alignWebsiteWording(leadM[1]).replace(/href="#ch-([a-z0-9-]+)"/g, 'href="/chapter/$1"').trim()
+      : '';
     const lead = alignWebsiteWording(leadM ? stripTags(leadM[1]) : '');
 
     // Strip header elements and chapter footer
@@ -186,6 +192,9 @@ for (const m of mainBody.matchAll(tokenRe)) {
         index: diagCounter,
         title: labelM ? decodeEntities(labelM[1]) : `${title} diagram ${chapterDiagrams.length + 1}`,
         caption: capM ? alignWebsiteWording(stripTags(capM[1])) : '',
+        captionHtml: capM
+          ? alignWebsiteWording(capM[1]).replace(/href="#ch-([a-z0-9-]+)"/g, 'href="/chapter/$1"').trim()
+          : '',
         viewBox: vbM ? vbM[1] : '0 0 800 320',
         svg,
         chapterSlug: slug,
@@ -225,6 +234,7 @@ for (const m of mainBody.matchAll(tokenRe)) {
       kick,
       title,
       lead,
+      leadHtml,
       partId: currentPart?.id || '',
       partTitle: currentPart?.title || '',
       readMinutes,
@@ -341,7 +351,15 @@ const glossary = [...glossHtml.matchAll(/<div class="gi"[^>]*><dt>([\s\S]*?)<\/d
 // ---------------------------------------------------------------------------
 const srcStart = html.indexOf('<section id="sources"');
 const srcEnd = html.indexOf('</section>', srcStart);
-const srcHtml = html.slice(srcStart, srcEnd);
+const srcFullHtml = html.slice(srcStart, srcEnd);
+const creditsIdx = srcFullHtml.indexOf('<h3 id="credits"');
+const srcHtml = creditsIdx !== -1 ? srcFullHtml.slice(0, creditsIdx) : srcFullHtml;
+const creditsListM = creditsIdx !== -1 ? srcFullHtml.slice(creditsIdx).match(/<ul>([\s\S]*?)<\/ul>/) : null;
+const creditsHtml = creditsListM ? alignWebsiteWording(`<ul>${creditsListM[1]}</ul>`) : '';
+const footerM = html.match(/<footer>([\s\S]*?)<\/footer>/);
+const disclaimer = footerM
+  ? stripTags(footerM[1].replace(/<a href="#credits">[\s\S]*?<\/a>\.?/g, '')).trim()
+  : 'Configuration snippets are illustrative and vary by software release; validate them in a lab or digital twin. Product facts are as announced by each vendor. Sources are checked to December 2026.';
 
 function classifySource(url, text) {
   if (/datatracker\.ietf\.org|rfc-editor\.org|\bRFC\s+\d+/i.test(url + ' ' + text)) return 'rfc';
@@ -401,6 +419,9 @@ const manifest = {
     sources: sources.length,
   },
   heroDiagram: allDiagrams[0],
+  checkingClaimHtml,
+  creditsHtml,
+  disclaimer,
   skillsMap,
   parts,
   chapters: chaptersMeta,

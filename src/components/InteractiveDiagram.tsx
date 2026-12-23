@@ -283,9 +283,13 @@ export function InteractiveDiagram({
 
         {renderBody()}
 
-        {(diagram.caption || showChapterLink) && (
-          <figcaption className="diagram-caption">
-            <span>{diagram.caption}</span>
+        {(diagram.caption || diagram.captionHtml || showChapterLink) && (
+          <figcaption className="diagram-caption prose">
+            {diagram.captionHtml ? (
+              <span dangerouslySetInnerHTML={{ __html: diagram.captionHtml }} />
+            ) : (
+              <span>{diagram.caption}</span>
+            )}
             {showChapterLink && (
               <Link
                 to={`/chapter/${diagram.chapterSlug}`}
@@ -320,9 +324,13 @@ export function InteractiveDiagram({
               {renderControls(true)}
             </div>
             <div style={{ flex: 1, overflow: 'auto' }}>{renderBody()}</div>
-            {diagram.caption && (
-              <div className="diagram-caption">
-                <span>{diagram.caption}</span>
+            {(diagram.caption || diagram.captionHtml) && (
+              <div className="diagram-caption prose">
+                {diagram.captionHtml ? (
+                  <span dangerouslySetInnerHTML={{ __html: diagram.captionHtml }} />
+                ) : (
+                  <span>{diagram.caption}</span>
+                )}
                 <span style={{ fontSize: 12 }}>Keys: + / − zoom · 0 reset · Esc close</span>
               </div>
             )}

@@ -165,7 +165,11 @@ export function ChapterPage() {
             </div>
           </div>
 
-          {chapter.lead && <p className="chapter-lead">{chapter.lead}</p>}
+          {chapter.leadHtml ? (
+            <p className="chapter-lead prose" dangerouslySetInnerHTML={{ __html: chapter.leadHtml }} />
+          ) : chapter.lead ? (
+            <p className="chapter-lead">{chapter.lead}</p>
+          ) : null}
         </header>
 
         <ChapterContent
