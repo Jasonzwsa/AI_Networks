@@ -190,7 +190,7 @@ export function QuizPage() {
 
           <select
             className="input-control"
-            style={{ maxWidth: 300 }}
+            style={{ maxWidth: 'min(300px, 100%)' }}
             value={chapterFilter}
             onChange={(e) => {
               setChapterFilter(e.target.value);

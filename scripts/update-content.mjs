@@ -113,25 +113,14 @@ patchChapter('cases', (ch) => {
   );
 });
 
-// 1d. dp-meta: fix CCLX -> NCCLX (with AMD RCCLX) & first author Si et al. + canonical arXiv:2510.20171
+// 1d. dp-meta: keep SIGCOMM 2026 Zeng et al. paper URL (source of 129k GPUs / 5 buildings / 49 failures/day / 72% buffer stats)
 patchChapter('dp-meta', (ch) => {
   ch.bodyHtml = replaceOrWarn(
     ch.bodyHtml,
     'Its library, CCLX (with NVIDIA and AMD versions)',
-    'Its library, NCCLX (with an AMD counterpart, RCCLX, and custom CTran transport)',
-    'dp-meta NCCLX',
+    'Its library, CCLX (with NVIDIA NCCLX and AMD RCCLX versions)',
+    'dp-meta CCLX',
   );
-  ch.bodyHtml = ch.bodyHtml.replaceAll(
-    'https://minlanyu.seas.harvard.edu/writeup/sigcomm26.pdf',
-    'https://arxiv.org/abs/2510.20171',
-  );
-  ch.bodyHtml = ch.bodyHtml.replaceAll('Zeng et al. (Meta):', 'Si et al. (Meta):');
-  for (const r of ch.references) {
-    if (r.url.includes('minlanyu.seas.harvard.edu')) {
-      r.url = 'https://arxiv.org/abs/2510.20171';
-      r.label = 'Si et al. (Meta): Collective Communication for 100k+ GPUs (arXiv:2510.20171 / SIGCOMM 2026)';
-    }
-  }
 });
 
 // 1e. uec: MRC supports RDMA Write and Write-with-Immediate

@@ -87,48 +87,53 @@ export const NEW_CHAPTERS = [
         id: 'q487',
         question: 'In a Co-Packaged Optics (CPO) switch, what is the role of an OIF ELSFP module?',
         options: [
-          'It modulates 1.6 Tb/s Ethernet frames using an on-board DSP',
-          'It supplies unmodulated continuous-wave (CW) laser light from the cooler front faceplate so lasers remain hot-swappable',
-          'It converts 400GBASE-DR4 optical signals into passive copper DAC lanes',
-          'It acts as the Coolant Distribution Unit (CDU) manifold controller',
+          'It supplies unmodulated continuous-wave (CW) laser light from the faceplate so lasers stay hot-swappable',
+          'It retimes 1.6 Tb/s Ethernet lanes with an integrated PAM4 DSP before handing electrical signals to the ASIC',
+          'It converts 400GBASE-DR4 parallel single-mode optics into passive copper DAC breakout channels at the faceplate',
+          'It monitors coolant manifold differential pressure and throttles CDU pumps when rack inlet water warms up',
         ],
-        answerIndex: 1,
+        answerIndex: 0,
         explanation: 'OIF ELSFP separates failure-prone, heat-sensitive CW lasers onto hot-swappable front-panel modules feeding the co-packaged optical engines via blind-mate optical connectors.',
       },
       {
         id: 'q488',
         question: 'What is the main operational advantage of moving a liquid-cooled AI facility from ASHRAE W17 to W40/W45?',
         options: [
-          'It doubles the reach of passive copper DAC cables',
-          'It allows chiller-less heat rejection via dry coolers and cooling towers in most climates, cutting PUE',
-          'It eliminates the need for a Coolant Distribution Unit (CDU)',
-          'It lets 1.6T transceivers run without forward error correction',
+          'It doubles the maximum electrical reach of 200 Gb/s per lane passive copper DAC cables across racks',
+          'It removes the need for a Coolant Distribution Unit (CDU) between facility water and server cold plates',
+          'It allows chiller-less heat rejection via dry coolers or cooling towers in most climates, cutting PUE',
+          'It lets 1.6T optical transceivers run without Reed-Solomon forward error correction inside the switch',
         ],
-        answerIndex: 1,
+        answerIndex: 2,
         explanation: 'Higher facility supply water temperatures (40–45 °C) allow heat rejection directly to ambient air through dry coolers or cooling towers without continuous mechanical chiller operation.',
       },
       {
         id: 'q489',
         question: 'Roughly how much continuous power do 65,536 retimed 800G DSP optical transceivers draw at 16 W each?',
-        options: ['About 105 kW', 'About 525 kW', 'About 1.05 MW', 'About 10.5 MW'],
-        answerIndex: 2,
+        options: ['About 105 kW', 'About 1.05 MW', 'About 525 kW', 'About 10.5 MW'],
+        answerIndex: 1,
         explanation: '65,536 × 16 W = 1,048,576 W ≈ 1.05 MW for transceivers alone, illustrating why DACs, LPO, and CPO matter at cluster scale.',
       },
       {
         id: 'q490',
         question: 'What separates the Facility Water System (FWS) from the cleaner Technology Cooling System (TCS) inside a liquid-cooled cluster?',
-        options: ['The optical circuit switch', 'The Coolant Distribution Unit (CDU) heat exchanger', 'The top-of-rack switch chassis', 'The Baseboard Management Controller (BMC)'],
-        answerIndex: 1,
+        options: [
+          'The optical circuit switch patch panel',
+          'The top-of-rack switch chassis manifold',
+          'The Baseboard Management Controller (BMC)',
+          'The Coolant Distribution Unit (CDU) heat exchanger',
+        ],
+        answerIndex: 3,
         explanation: 'The CDU isolates the building FWS loop from the treated secondary TCS coolant circulating through server and switch cold plates.',
       },
       {
         id: 'q491',
         question: 'Why does transceiver overheating often show up as intermittent AI training slowdowns before a link drops hard?',
         options: [
-          'BGP lowers LOCAL_PREF when optic temperature exceeds 50 °C',
-          'Higher laser temperature raises raw bit error rates, pushing RS-FEC into high-symbol-error bins and triggering sporadic packet corruption or flaps',
-          'Overheated optics automatically switch from RoCEv2 to TCP',
-          'Liquid coolant freezes inside the OSFP cage',
+          'BGP peers reduce LOCAL_PREF on routes advertised across optical cages whose CMIS sensor exceeds 50 °C',
+          'Higher laser temperature increases bit error rates, pushing RS-FEC into high error bins and brief flaps',
+          'Switch firmware automatically falls back from lossless RoCEv2 RDMA queues to standard kernel TCP sockets',
+          'Optical transceivers renegotiate link speed down from 800G to 100G without notifying the routing daemon',
         ],
         answerIndex: 1,
         explanation: 'Laser performance degrades with heat; tracking CMIS temperatures alongside RS-FEC error bins catches thermal degradation before links drop.',
@@ -181,7 +186,7 @@ export const NEW_CHAPTERS = [
 <li><strong>Spoofed overlay/underlay headers:</strong> A host with root on a plain NIC can forge source IPs, DSCP markings, or VLAN tags unless the leaf switch or a provider-controlled DPU strips and re-stamps them.</li>
 <li><strong>PFC pause-frame weaponisation:</strong> On a shared lossless RoCEv2 fabric, a malicious or buggy tenant host that stops draining its RX ring (or injects raw Ethernet pause frames) can trigger PFC back-pressure that stalls unrelated tenants sharing the same spine switches.</li>
 <li><strong>State persistence across rentals:</strong> GPU HBM, local NVMe drives, NIC firmware/flash, and BMC settings can retain tenant weights, prompts, or credentials if a node is reallocated without cryptographic wiping and firmware verification.</li>
-<li><strong>Scale-up domain boundary:</strong> Inside an NVLink/NVSwitch rack (such as an 8-GPU server or 72-GPU NVL72 rack), all GPUs share high-speed coherent interconnect; splitting one NVLink domain across untrusted tenants requires hardware partitioning (such as MIG or confidential computing) rather than software namespaces alone.</li>
+<li><strong>Scale-up domain boundary:</strong> Inside a multi-node NVLink/NVSwitch rack (such as a 72-GPU GB200 NVL72), GPUs share high-speed coherent interconnect across compute trays. Dividing that rack among untrusted tenants requires <strong>NVIDIA NVLink Partitioning</strong>, which uses the NVSwitch control plane (NMX Controller via Mission Control or Base Command Manager) to carve the rack into separate hardware-isolated NVLink domains so trays in different partitions cannot establish NVLink connections or share memory<sup class="cite"><a href="https://docs.nvidia.com/mission-control/docs/systems-administration-guide/2.5.0/nvlink-partition-management.html" target="_blank" rel="noopener" title="NVIDIA Mission Control: NVLink Partition Management">[6]</a></sup>. By contrast, <strong>MIG</strong> divides a single GPU into isolated instances, and <strong>Confidential Computing</strong> adds hardware encryption over GPU memory and PCIe links.</li>
 </ul>
 <h3 id="mt-dpu">The DPU security boundary: moving control off the host</h3>
 <p>Cloud providers isolate bare-metal GPU hosts by placing a provider-managed <strong>Data Processing Unit (DPU)</strong> or SmartNIC (such as NVIDIA BlueField, AWS Nitro, or AMD Pensando) between the host PCIe bus and the network<sup class="cite"><a href="https://docs.nvidia.com/doca/sdk/nvidia+doca+overview/index.html" target="_blank" rel="noopener" title="NVIDIA DOCA / BlueField DPU architecture">[1]</a></sup>:</p>
@@ -195,6 +200,7 @@ export const NEW_CHAPTERS = [
 <tr><td data-l="Fabric / Layer"><strong>RoCEv2 Ethernet fabric</strong></td><td data-l="Isolation Mechanism">EVPN-VXLAN (<a class="rfc" href="https://datatracker.ietf.org/doc/html/rfc8365" target="_blank" rel="noopener">RFC 8365</a>) + per-tenant L3 VRFs (<a class="rfc" href="https://datatracker.ietf.org/doc/html/rfc9136" target="_blank" rel="noopener">RFC 9136</a>)<sup class="cite"><a href="https://datatracker.ietf.org/doc/html/rfc8365" target="_blank" rel="noopener" title="RFC 8365: A Network Virtualization Overlay Solution Using Ethernet VPN (EVPN)">[2]</a></sup></td><td data-l="What It Enforces">Separate tenant routing tables and overlapping IP spaces; leaves enforce VRF boundaries at the edge</td></tr>
 <tr><td data-l="Fabric / Layer"><strong>InfiniBand fabric</strong></td><td data-l="Isolation Mechanism">15-bit Partition Keys (<code>P_Keys</code>) programmed by the Subnet Manager<sup class="cite"><a href="https://www.infinibandta.org/ibta-specification/" target="_blank" rel="noopener" title="IBTA: InfiniBand Architecture Specification">[3]</a></sup></td><td data-l="What It Enforces">Hardware-checked membership on every IB packet; limited members cannot communicate with each other, only with full members</td></tr>
 <tr><td data-l="Fabric / Layer"><strong>Multi-pod Kubernetes host</strong></td><td data-l="Isolation Mechanism">SR-IOV VFs + <code>rdma system set netns exclusive</code><sup class="cite"><a href="https://docs.nvidia.com/networking/display/kubernetesnetworkoperator" target="_blank" rel="noopener" title="NVIDIA Network Operator: SR-IOV and RDMA isolation">[4]</a></sup></td><td data-l="What It Enforces">Each pod receives dedicated RDMA VFs visible only inside its own Linux network namespace (unlike shared mode)</td></tr>
+<tr><td data-l="Fabric / Layer"><strong>NVLink scale-up rack</strong></td><td data-l="Isolation Mechanism">NVIDIA NVLink Partitioning (NVSwitch / NMX Controller)<sup class="cite"><a href="https://docs.nvidia.com/mission-control/docs/systems-administration-guide/2.5.0/nvlink-partition-management.html" target="_blank" rel="noopener" title="NVIDIA Mission Control: NVLink Partition Management">[6]</a></sup></td><td data-l="What It Enforces">Carves a multi-node NVLink rack (e.g. NVL72) into separate hardware isolation domains with exclusive NVLink paths per tenant (distinct from MIG, which slices one GPU)</td></tr>
 <tr><td data-l="Fabric / Layer"><strong>Wire confidentiality</strong></td><td data-l="Isolation Mechanism">MACsec (hop-by-hop) or IPsec / PSP / UET TSS (end-to-end)</td><td data-l="What It Enforces">Prevents eavesdropping or packet injection on shared spine/inter-building links</td></tr>
 </tbody></table></div>
 <h3 id="mt-noisy">Containing noisy neighbours and sanitising hardware on teardown</h3>
@@ -213,49 +219,55 @@ export const NEW_CHAPTERS = [
       { num: 3, label: 'InfiniBand Trade Association (IBTA): InfiniBand Architecture Specification (Partition Keys)', url: 'https://www.infinibandta.org/ibta-specification/' },
       { num: 4, label: 'NVIDIA Network Operator: SR-IOV and RDMA Isolation in Kubernetes', url: 'https://docs.nvidia.com/networking/display/kubernetesnetworkoperator' },
       { num: 5, label: 'NIST SP 800-193: Platform Firmware Resiliency Guidelines', url: 'https://csrc.nist.gov/pubs/sp/800/193/final' },
+      { num: 6, label: 'NVIDIA Mission Control: NVLink Partition Management', url: 'https://docs.nvidia.com/mission-control/docs/systems-administration-guide/2.5.0/nvlink-partition-management.html' },
     ],
     quiz: [
       {
         id: 'q492',
         question: 'Why do bare-metal GPU clouds place a provider-managed DPU between the host CPU and the shared AI fabric?',
         options: [
-          'Because Linux does not support EVPN or VXLAN in software',
-          'Because the tenant owns root on the host OS, so VRF encapsulation, ACLs, and anti-spoofing must run in an isolated hardware domain the tenant cannot tamper with',
-          'Because GPUs cannot connect to PCIe Gen5 without an Arm CPU',
-          'Because DPUs eliminate the need for switch routing tables',
+          'Because Linux kernels lack native software support for EVPN-VXLAN encapsulation or VRF routing tables',
+          'Because PCIe Gen5 GPU switches require an external Arm processor to enumerate RDMA queues during boot',
+          'Because DPUs replace leaf-spine BGP routing tables so switches only need static L2 forwarding entries',
+          'Because tenant root on the host OS cannot be trusted to enforce VRF encapsulation, ACLs, or anti-spoofing',
         ],
-        answerIndex: 1,
+        answerIndex: 3,
         explanation: 'A DPU boots provider-controlled signed firmware on separate Arm cores and exposes only PCIe VFs to the untrusted tenant host, keeping overlay encapsulation, ACLs, and rate limits outside tenant root control.',
       },
       {
         id: 'q493',
         question: 'On a shared RoCEv2 fabric where two tenants are separated into different EVPN VRFs, what can still let one tenant hurt the other?',
         options: [
-          'ARP broadcasts leaking across L3 VRFs',
-          'Shared Layer 2 PFC queues spreading pause back-pressure across spines if a tenant host stalls without watchdog containment',
-          'BGP MED attributes crossing VRFs automatically',
-          'Duplicate MAC addresses inside separate VNIs',
+          'Shared L2 PFC queues spreading pause back-pressure across spines if one host stalls without containment',
+          'ARP broadcast storms crossing VXLAN VNI boundaries whenever two tenants configure overlapping RFC 1918 subnets',
+          'BGP MED attributes leaking across separate tenant VRFs and rerouting traffic through congested super-spines',
+          'Duplicate tenant MAC addresses overwriting each other inside separate VXLAN tunnel endpoints on the leaf',
         ],
-        answerIndex: 1,
+        answerIndex: 0,
         explanation: 'L3 VRFs isolate tenant IP routing, not hop-by-hop L2 PFC queues; edge PFC watchdogs, DSCP re-marking, or PFC-free transports (UET/MetaRoCE/MRC) are needed to prevent cross-tenant pause storms.',
       },
       {
         id: 'q494',
-        question: 'What hardware mechanism isolates tenants on a shared InfiniBand fabric?',
-        options: ['802.1Q VLAN tags', '15-bit Partition Keys (P_Keys) enforced by the Subnet Manager and hardware', 'MPLS label stacking', 'IPv6 flow labels'],
+        question: 'Which mechanism carves a multi-node NVLink rack (such as an NVL72) into separate hardware isolation domains across tenants?',
+        options: [
+          'Multi-Instance GPU (MIG) hardware slicing',
+          'NVIDIA NVLink Partitioning via the NVSwitch control plane',
+          'Linux network namespaces with SR-IOV Virtual Functions',
+          'InfiniBand 15-bit Partition Keys (P_Keys) in the Subnet Manager',
+        ],
         answerIndex: 1,
-        explanation: 'InfiniBand hardware checks the 15-bit P_Key (plus full/limited membership bit) programmed by the Subnet Manager on every packet.',
+        explanation: 'NVLink Partitioning allocates exclusive NVSwitch paths to separate hardware domains across compute trays in a rack; MIG divides a single GPU, while P_Keys isolate the InfiniBand scale-out fabric.',
       },
       {
         id: 'q495',
         question: 'What must happen to a bare-metal GPU server before reallocating it from Tenant A to Tenant B?',
         options: [
-          'Simply reboot Linux and assign a new DHCP lease',
-          'Quarantine network ports, cryptographically erase local NVMe and reset GPUs, verify firmware integrity, then attach Tenant B VRF/P_Keys',
-          'Disable IOMMU so Tenant B gets faster DMA',
-          'Leave Tenant A firmware caches warm to speed up boot',
+          'Reboot Linux cleanly, flush ARP caches on the leaf switch, and assign Tenant B a fresh DHCP IP lease',
+          'Disable the host IOMMU and leave GPU firmware caches warm so Tenant B containers initialise faster',
+          'Quarantine ports, cryptographically erase NVMe, reset GPUs, attest firmware, then bind Tenant B VRFs',
+          'Change only the host SSH authorised_keys file while keeping the existing VXLAN VNI mapping active',
         ],
-        answerIndex: 1,
+        answerIndex: 2,
         explanation: 'Bare-metal tenants with root access could leave data in NVMe/HBM or attempt firmware tampering; automated quarantine, cryptographic scrub, and firmware attestation are mandatory before reuse.',
       },
     ],
@@ -310,14 +322,14 @@ export const NEW_CHAPTERS = [
 <tr><td data-l="Standard"><strong>OpenZR+ (400G / 800G)</strong></td><td data-l="Rate &amp; Reach">Multi-span ROADM networks, hundreds to 1,000+ km (trading modulation order for reach)</td><td data-l="Where Used">Cross-region training links and multi-hop optical transport</td></tr>
 </tbody></table></div>
 <h3 id="sa-bdp">Bandwidth-delay product, deep buffers and WAN congestion</h3>
-<p>Light in silica fibre travels roughly 200 km/ms (~5 µs/km one way, ~10 µs/km round trip). Across a 50 km metro link (0.5 ms RTT) or a 1,000 km regional link (10 ms RTT), data-centre shallow-buffer switches and hop-by-hop PFC collapse:</p>
-<div class="box math"><p class="bt">Worked numbers: Why WAN links need deep buffers and no PFC</p><ul>
-<li><strong>Data-centre BDP (10 µs RTT at 800 Gb/s):</strong> <code>100 GB/s × 10 µs = 1 MB</code> in flight.</li>
-<li><strong>Metro BDP (1 ms RTT at 800 Gb/s):</strong> <code>100 GB/s × 1 ms = 100 MB</code> in flight—already exceeding the headroom budget of a shallow-buffer switch port.</li>
-<li><strong>Regional BDP (20 ms RTT at 800 Gb/s):</strong> <code>100 GB/s × 20 ms = 2 GB</code> in flight per port! Running PFC over 20 ms would require gigabytes of dedicated lossless headroom per port and risk catastrophic pause storms.</li>
+<p>Light in silica fibre travels roughly 200 km/ms (~5 µs/km one way, ~10 µs/km round trip). Across multi-kilometre campus spans or regional links, shallow-buffer data-centre switches quickly run out of lossless headroom, forcing a split between deep-buffer lossless aggregation on shorter spans and WAN-tolerant congestion control further out:</p>
+<div class="box math"><p class="bt">Worked numbers: How distance drives buffer headroom and PFC limits</p><ul>
+<li><strong>Data-centre link (100 m fibre, ~2 µs RTT at 800 Gb/s):</strong> <code>100 GB/s × 2 µs = 200 KB</code> in flight on the wire—comfortably within a shallow-buffer switch port's PFC headroom.</li>
+<li><strong>Campus / metro link (10–100 km, 0.1–1 ms RTT at 800 Gb/s):</strong> <code>100 GB/s × 1 ms = 100 MB</code> in flight per port—far beyond shallow-buffer switches, which is why Meta uses <strong>deep-buffer VOQ switches</strong> on its Prometheus BAG links specifically to leave enough headroom for lossless flow control (PFC) over longer spans<sup class="cite"><a href="https://engineering.fb.com/2026/02/09/data-center-engineering/building-prometheus-how-backend-aggregation-enables-gigawatt-scale-ai-clusters/" target="_blank" rel="noopener" title="Meta: Building Prometheus — How Backend Aggregation Enables Gigawatt-Scale AI Clusters (Feb 2026)">[2]</a></sup>.</li>
+<li><strong>Long-haul regional WAN (2,000 km, 20 ms RTT at 800 Gb/s):</strong> <code>100 GB/s × 20 ms = 2 GB</code> in flight per port. At that distance, running PFC becomes impractical even on deep-buffer routers; operators instead rely on RTT-aware congestion control, lossy multipath transports, or low-communication training (DiLoCo).</li>
 </ul></div>
 <ul>
-<li><strong>Deep-buffer VOQ border switches:</strong> Scale-across borders use HBM-backed deep-buffer silicon (such as Broadcom Jericho3/Jericho4 with gigabytes of packet buffer per chip) paired with eBGP + UCMP (Unequal-Cost Multi-Path) and hardware MACsec/IPsec encryption over dark fibre.</li>
+<li><strong>Deep-buffer VOQ border switches:</strong> Scale-across borders use HBM-backed deep-buffer silicon (such as Broadcom Jericho3/Jericho4 with gigabytes of packet buffer per chip) to absorb long-link BDP—supporting PFC headroom on campus/metro BAG spans while preventing congestion from bleeding between buildings—paired with eBGP + UCMP and hardware MACsec/IPsec encryption over dark fibre<sup class="cite"><a href="https://engineering.fb.com/2026/02/09/data-center-engineering/building-prometheus-how-backend-aggregation-enables-gigawatt-scale-ai-clusters/" target="_blank" rel="noopener" title="Meta: Building Prometheus — How Backend Aggregation Enables Gigawatt-Scale AI Clusters (Feb 2026)">[2]</a></sup>.</li>
 <li><strong>RTT-aware congestion control:</strong> Spectrum-XGS and modern WAN RDMA stacks tune congestion-control loops separately for local (µs) vs. long-haul (ms) domains so long-RTT flows neither starve nor flood local lossless buffers.</li>
 </ul>
 <h3 id="sa-ml">Mapping training parallelism across sites: PP, DP and DiLoCo</h3>
@@ -329,7 +341,7 @@ export const NEW_CHAPTERS = [
 <tr><td data-l="Parallelism Pattern"><strong>DiLoCo (Low-Communication)</strong></td><td data-l="Cross-Site Fit">Built for wide-area / multi-region</td><td data-l="Why">DeepMind's DiLoCo runs hundreds of local AdamW inner steps per site and synchronises pseudo-gradients via an outer Nesterov momentum step—cutting WAN communication by up to ~500×<sup class="cite"><a href="https://arxiv.org/abs/2311.08105" target="_blank" rel="noopener" title="Douillard et al. (Google DeepMind): DiLoCo — Distributed Low-Communication Training of Language Models (2023)">[5]</a></sup></td></tr>
 </tbody></table></div>
 <div class="check"><p class="bt">Check yourself</p>
-<details><summary>Why can't you run standard RoCEv2 with PFC directly across a 20 ms regional WAN link?</summary><p>At 800 Gb/s and 20 ms RTT, 2 GB of data is in flight on a single port. Absorbing in-flight packets after sending PFC XOFF would require gigabytes of dedicated lossless headroom per port, and pause storms across a WAN would stall entire campuses.</p></details>
+<details><summary>Why can't shallow-buffer switches sustain PFC over long inter-campus links, and how do operators adapt?</summary><p>At 800 Gb/s, even a 1 ms metro link keeps 100 MB in flight per port—exceeding shallow-buffer switch headroom. For campus and metro spans, operators such as Meta deploy deep-buffer VOQ switches (like Prometheus BAG) with enough headroom for PFC; over multi-ten-ms regional WANs (gigabytes in flight per port), operators avoid PFC and use RTT-aware WAN congestion control or low-communication training (DiLoCo).</p></details>
 <details><summary>How does DiLoCo dramatically cut cross-site bandwidth requirements?</summary><p>Each site ("island") trains locally with AdamW for hundreds of inner steps before exchanging pseudo-gradients in a single outer Nesterov momentum synchronisation, reducing cross-site communication by orders of magnitude (~500× in DeepMind's 8-worker evaluation).</p></details>
 <details><summary>Why are coherent pluggables (400ZR / 800ZR) used instead of DR4/FR4 between campuses?</summary><p>Direct-detect DR4/FR4 optics are limited to 500 m–2 km by chromatic dispersion and optical loss; coherent DSP pluggables compensate dispersion digitally and multiplex dozens of 400G/800G wavelengths over 80–120 km (or 1,000+ km with OpenZR+).</p></details>
 </div>`,
@@ -346,25 +358,25 @@ export const NEW_CHAPTERS = [
         question: 'At 800 Gb/s (100 GB/s) over a 10 ms RTT regional link, roughly how much data is in flight on one link (bandwidth-delay product)?',
         options: ['1 MB', '10 MB', '100 MB', '1 GB'],
         answerIndex: 3,
-        explanation: '100 GB/s × 0.010 s = 1 GB in flight per port—1,000× larger than a 10 µs intra-datacentre Clos link.',
+        explanation: '100 GB/s × 0.010 s = 1 GB in flight per port—5,000× larger than a 2 µs 100 m intra-datacentre link.',
       },
       {
         id: 'q497',
         question: 'How does DeepMind\'s DiLoCo reduce WAN communication for multi-site LLM training?',
         options: [
-          'By compressing Ethernet frames with GZIP on border routers',
-          'By running hundreds of local AdamW inner steps per site and only synchronising pseudo-gradients periodically in an outer Nesterov momentum step',
-          'By replacing GPUs with optical circuit switches',
-          'By turning off backward passes across sites',
+          'It runs hundreds of local AdamW steps per site and syncs pseudo-gradients via outer Nesterov momentum',
+          'It applies lossless dictionary compression to Ethernet frames inside every border router before transmission',
+          'It replaces all inter-site packet switches with optical circuit switches that bypass IP and RDMA headers',
+          'It drops backward-pass gradient tensors across sites and recomputes missing layers from local checkpoints',
         ],
-        answerIndex: 1,
+        answerIndex: 0,
         explanation: 'DiLoCo amortises WAN latency and bandwidth across hundreds of local inner steps per worker island, cutting cross-site communication by up to ~500×.',
       },
       {
         id: 'q498',
         question: 'Which optical standard targets 800 Gb/s single-wavelength coherent links over 80–120 km single-span amplified DWDM?',
-        options: ['800GBASE-DR8', 'OIF 800ZR', '100GBASE-SR4', 'OIF ELSFP'],
-        answerIndex: 1,
+        options: ['800GBASE-DR8', 'OIF ELSFP', '100GBASE-SR4', 'OIF 800ZR'],
+        answerIndex: 3,
         explanation: 'OIF 800ZR defines interoperable 800 Gb/s single-wavelength coherent pluggables (OSFP / QSFP-DD) for 80–120 km metro DCI spans.',
       },
       {
@@ -456,42 +468,42 @@ export const NEW_CHAPTERS = [
       {
         id: 'q500',
         question: 'In which Kubernetes release did Dynamic Resource Allocation (DRA) graduate to General Availability (GA)?',
-        options: ['Kubernetes v1.28', 'Kubernetes v1.31', 'Kubernetes v1.34', 'Kubernetes v1.38'],
-        answerIndex: 2,
+        options: ['Kubernetes v1.28', 'Kubernetes v1.34', 'Kubernetes v1.31', 'Kubernetes v1.38'],
+        answerIndex: 1,
         explanation: 'DRA core APIs (resource.k8s.io) graduated to GA in Kubernetes v1.34 and were locked on in v1.35.',
       },
       {
         id: 'q501',
         question: 'Why do GPU training clusters deploy Multus CNI alongside SR-IOV or the NVIDIA Network Operator?',
         options: [
-          'To replace BGP on the spine switches',
-          'To attach secondary hardware RDMA interfaces (net1…net8) to pods alongside the standard eth0 Kubernetes control network',
-          'To encrypt NVLink cables inside a server',
-          'To run multiple Linux kernels inside one container',
+          'To replace BGP route distribution across spine switches with Kubernetes-native static endpoint maps',
+          'To encrypt NVLink copper backplane traces inside a GPU server chassis using hardware IPsec offloads',
+          'To attach secondary hardware RDMA NICs (net1…net8) to pods alongside the default eth0 CNI network',
+          'To run multiple isolated Linux kernel versions concurrently inside a single GPU training container',
         ],
-        answerIndex: 1,
+        answerIndex: 2,
         explanation: 'Multus is a CNI meta-plugin that keeps eth0 for cluster/management traffic while attaching dedicated SR-IOV/RDMA interfaces directly into the pod.',
       },
       {
         id: 'q502',
         question: 'What problem does Topology-Aware Scheduling (Slurm topology/tree or Kubernetes Kueue TAS) solve for AI fabrics?',
         options: [
-          'It replaces FEC on 800G optical transceivers',
-          'It packs a job onto adjacent nodes within the same NVLink block or leaf switches, reducing spine hops and fabric contention',
-          'It eliminates the need for IP addresses on GPU hosts',
-          'It converts TCP sockets into InfiniBand verbs automatically',
+          'It replaces Reed-Solomon forward error correction on 800G optical transceivers with host-level retries',
+          'It eliminates IPv4 and IPv6 addressing on GPU servers by forwarding collectives purely on MAC tables',
+          'It translates standard Linux TCP socket calls into kernel-bypass InfiniBand RDMA verbs automatically',
+          'It packs a job onto nodes under the same NVLink block or leaf switches, cutting spine hops and contention',
         ],
-        answerIndex: 1,
+        answerIndex: 3,
         explanation: 'By modelling the physical block/rack/leaf hierarchy, topology-aware schedulers co-locate pods to keep high-volume collective traffic local and predictable.',
       },
       {
         id: 'q503',
         question: 'What happens if a 2-GPU pod is given two RDMA NICs on the opposite NUMA socket from its allocated GPUs?',
         options: [
-          'GPUDirect RDMA traffic must traverse the CPU interconnect (UPI/xGMI), degrading throughput and adding latency',
-          'The pod automatically switches to Ethernet LPO mode',
-          'Nothing changes because all PCIe lanes share equal latency across sockets',
-          'BGP drops the host routes',
+          'GPUDirect RDMA must cross the CPU interconnect (UPI/xGMI), cutting throughput and adding latency',
+          'The NIC drivers fall back from 800G optical mode to passive copper DAC mode until the pod restarts',
+          'Nothing changes in practice because every PCIe Gen5 lane has identical latency across NUMA sockets',
+          'The leaf switch drops the host BGP /32 routes as soon as NCCL detects a cross-socket DMA request',
         ],
         answerIndex: 0,
         explanation: 'Keeping each GPU paired with the NIC on the same PCIe switch/NUMA root avoids cross-socket bottlenecks; DRA enables the scheduler to enforce this pairing.',

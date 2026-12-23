@@ -33,6 +33,7 @@ export function CalculatorsPage() {
   const totalLinks = gpus + totalLeafUplinks + (isTwoTier ? 0 : spines * (radix / 2));
   const opticalLinks = dacDownlinks ? totalLinks - gpus : totalLinks;
   const transceivers = opticalLinks * 2;
+  const dacSavingsPct = totalLinks > 0 ? Math.round((gpus / totalLinks) * 100) : 0;
   const opticsKw = (transceivers * opticWatts) / 1000;
 
   // --- 2. Collectives & Ring AllReduce ---
@@ -59,7 +60,15 @@ export function CalculatorsPage() {
   const [seqLen, setSeqLen] = useState(8192);
   const [batchSize, setBatchSize] = useState(1);
   const [dtypeBytes, setDtypeBytes] = useState(2); // BF16 = 2, FP8 = 1
-  const [hbmTBps, setHbmTBps] = useState(3.35); // H100 SXM = 3.35, H200 = 4.8, B200 = 8.0
+  const [gpuProfile, setGpuProfile] = useState<'h100' | 'h200' | 'b200' | 'mi300x'>('h100');
+  const [tpGpus, setTpGpus] = useState(2); // Primer 3: 70B BF16 on 2× H100 80 GB
+
+  const GPU_SPECS = {
+    h100: { label: 'NVIDIA H100 SXM (80 GB · 3.35 TB/s)', vramGB: 80, hbmTBps: 3.35 },
+    h200: { label: 'NVIDIA H200 SXM (141 GB · 4.8 TB/s)', vramGB: 141, hbmTBps: 4.8 },
+    b200: { label: 'NVIDIA B200 (192 GB · 8.0 TB/s)', vramGB: 192, hbmTBps: 8.0 },
+    mi300x: { label: 'AMD MI300X (192 GB · 5.3 TB/s)', vramGB: 192, hbmTBps: 5.3 },
+  }[gpuProfile];
 
   const trainWeightsGB = paramsB * 2; // BF16 weights
   const trainGradsGB = paramsB * 2; // BF16 grads
@@ -71,18 +80,25 @@ export function CalculatorsPage() {
   const kvGiB = kvTotalBytes / 1024 ** 3;
   const kvGB = kvTotalBytes / 1e9;
   const inferWeightsGB = paramsB * dtypeBytes;
+  const totalVramGB = tpGpus * GPU_SPECS.vramGB;
+  const memPerGpuGB = (inferWeightsGB + kvGB) / tpGpus;
+  const fitsInVram = memPerGpuGB <= GPU_SPECS.vramGB;
+  const minGpusNeeded = Math.max(1, Math.ceil((inferWeightsGB + kvGB) / GPU_SPECS.vramGB));
+  const kvHeadroomTotalGB = Math.max(0, totalVramGB - inferWeightsGB);
+  const aggregateHbmGBs = tpGpus * GPU_SPECS.hbmTBps * 1000;
   const bytesReadPerDecodeStepGB = inferWeightsGB + kvGB;
-  const maxDecodeTokPerSecPerUser = bytesReadPerDecodeStepGB > 0 ? (hbmTBps * 1000) / bytesReadPerDecodeStepGB : 0;
+  const maxDecodeTokPerSecPerUser =
+    fitsInVram && bytesReadPerDecodeStepGB > 0 ? aggregateHbmGBs / bytesReadPerDecodeStepGB : 0;
 
   // --- 4. RoCEv2 PFC Headroom, BDP & NCCL_IB_TC ---
   const [linkGbps, setLinkGbps] = useState(800);
-  const [rttUs, setRttUs] = useState(10); // µs
+  const [rttUs, setRttUs] = useState(2); // Single-link RTT: 100 m fibre (~1 µs wire + ~1 µs PHY/FEC/reaction)
   const [mtu, setMtu] = useState(4200);
   const [dscp, setDscp] = useState(26);
   const [ectBit, setEctBit] = useState<0 | 2>(2); // ECT(0)=2, none=0
 
   const bdpBytes = ((linkGbps * 1e9) / 8) * (rttUs * 1e-6);
-  const headroomBytes = bdpBytes + 2 * mtu + 8192; // wire in-flight + 2×MTU reaction + switch pipeline margin
+  const headroomBytes = bdpBytes + 2 * mtu + 8192; // single-link wire in-flight + 2×MTU reaction + switch pipeline margin
   const counterWrapMs = (2 ** 32 / ((linkGbps * 1e9) / 8)) * 1000;
   const ncclIbTc = (dscp << 2) | ectBit;
   const ncclSnippet = `export NCCL_IB_TC=${ncclIbTc}  # DSCP ${dscp} (<<2 = ${dscp << 2})${ectBit ? ' + ECT(0)' : ''}`;
@@ -190,7 +206,10 @@ export function CalculatorsPage() {
             <label className="calc-field" style={{ justifyContent: 'center' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
                 <input type="checkbox" checked={dacDownlinks} onChange={(e) => setDacDownlinks(e.target.checked)} />
-                <span>Use passive copper DACs on server–leaf downlinks (halves optics)</span>
+                <span>
+                  Use passive copper DACs on server–leaf downlinks (saves ~{dacSavingsPct}% of optics in this{' '}
+                  {isTwoTier ? '2-tier' : '3-tier'} design)
+                </span>
               </span>
             </label>
           </div>
@@ -348,11 +367,26 @@ export function CalculatorsPage() {
               </select>
             </label>
             <label className="calc-field">
-              <span>GPU HBM Bandwidth</span>
-              <select className="input-control" value={hbmTBps} onChange={(e) => setHbmTBps(Number(e.target.value))}>
-                <option value={3.35}>NVIDIA H100 SXM (3.35 TB/s)</option>
-                <option value={4.8}>NVIDIA H200 SXM (4.8 TB/s)</option>
-                <option value={8.0}>NVIDIA B200 (8.0 TB/s)</option>
+              <span>GPU Model (VRAM &amp; HBM Bandwidth)</span>
+              <select
+                className="input-control"
+                value={gpuProfile}
+                onChange={(e) => setGpuProfile(e.target.value as 'h100' | 'h200' | 'b200' | 'mi300x')}
+              >
+                <option value="h100">NVIDIA H100 SXM (80 GB · 3.35 TB/s)</option>
+                <option value="h200">NVIDIA H200 SXM (141 GB · 4.8 TB/s)</option>
+                <option value="b200">NVIDIA B200 (192 GB · 8.0 TB/s)</option>
+                <option value="mi300x">AMD MI300X (192 GB · 5.3 TB/s)</option>
+              </select>
+            </label>
+            <label className="calc-field">
+              <span>Tensor-Parallel GPUs (Inference): <strong>{tpGpus} × GPU ({totalVramGB} GB total VRAM)</strong></span>
+              <select className="input-control" value={tpGpus} onChange={(e) => setTpGpus(Number(e.target.value))}>
+                <option value={1}>1 GPU (single GPU)</option>
+                <option value={2}>2 GPUs (TP=2)</option>
+                <option value={4}>4 GPUs (TP=4)</option>
+                <option value={8}>8 GPUs (TP=8, full NVLink node)</option>
+                <option value={16}>16 GPUs (TP=16 / NVL rack)</option>
               </select>
             </label>
           </div>
@@ -368,15 +402,27 @@ export function CalculatorsPage() {
             </div>
             <div className="stat-card">
               <div className="stat-value">{kvGiB.toFixed(2)} GiB</div>
-              <div className="stat-label">Total KV cache ({kvGB.toFixed(2)} GB decimal)</div>
+              <div className="stat-label">Active KV cache ({kvGB.toFixed(2)} GB decimal)</div>
             </div>
             <div className="stat-card">
-              <div className="stat-value">{inferWeightsGB.toFixed(0)} GB</div>
-              <div className="stat-label">Model weights footprint</div>
+              <div className="stat-value" style={{ color: fitsInVram ? 'var(--ink)' : 'var(--bad)' }}>
+                {memPerGpuGB.toFixed(1)} / {GPU_SPECS.vramGB} GB
+              </div>
+              <div className="stat-label">
+                {fitsInVram
+                  ? `Weights + KV / GPU (${kvHeadroomTotalGB.toFixed(0)} GB total KV room)`
+                  : `Exceeds VRAM — needs ≥ ${minGpusNeeded} GPUs (or FP8)`}
+              </div>
             </div>
             <div className="stat-card">
-              <div className="stat-value" style={{ color: 'var(--good)' }}>{maxDecodeTokPerSecPerUser.toFixed(1)} tok/s</div>
-              <div className="stat-label">HBM-ceiling decode speed (single GPU equiv.)</div>
+              <div className="stat-value" style={{ color: fitsInVram ? 'var(--good)' : 'var(--bad)' }}>
+                {fitsInVram ? `${maxDecodeTokPerSecPerUser.toFixed(1)} tok/s` : 'OOM'}
+              </div>
+              <div className="stat-label">
+                {fitsInVram
+                  ? `HBM-ceiling decode on ${tpGpus} GPU${tpGpus > 1 ? 's' : ''} (before TP sync overhead)`
+                  : `${(inferWeightsGB + kvGB).toFixed(0)} GB does not fit in ${totalVramGB} GB VRAM`}
+              </div>
             </div>
           </div>
         </section>
@@ -411,14 +457,28 @@ export function CalculatorsPage() {
               </select>
             </label>
             <label className="calc-field">
-              <span>Round-Trip Time (RTT): <strong>{rttUs >= 1000 ? `${(rttUs / 1000).toFixed(1)} ms` : `${rttUs} µs`}</strong></span>
-              <input type="range" min={1} max={20000} step={rttUs < 200 ? 1 : 50} value={rttUs} onChange={(e) => setRttUs(Number(e.target.value))} />
-              <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
-                <button type="button" className="chip" onClick={() => setRttUs(2)}>100 m link (2 µs)</button>
-                <button type="button" className="chip" onClick={() => setRttUs(10)}>Clos DC (10 µs)</button>
-                <button type="button" className="chip" onClick={() => setRttUs(1000)}>Metro (1 ms)</button>
-                <button type="button" className="chip" onClick={() => setRttUs(10000)}>WAN (10 ms)</button>
+              <span>
+                Single-Link Round-Trip Delay (one hop):{' '}
+                <strong>{rttUs >= 1000 ? `${(rttUs / 1000).toFixed(1)} ms` : `${rttUs} µs`}</strong>
+              </span>
+              <input
+                type="range"
+                min={0.5}
+                max={2000}
+                step={rttUs < 20 ? 0.5 : rttUs < 200 ? 2 : 20}
+                value={rttUs}
+                onChange={(e) => setRttUs(Number(e.target.value))}
+              />
+              <div style={{ display: 'flex', gap: 6, marginTop: 4, flexWrap: 'wrap' }}>
+                <button type="button" className="chip" onClick={() => setRttUs(0.8)}>3 m DAC (0.8 µs)</button>
+                <button type="button" className="chip" onClick={() => setRttUs(2)}>100 m fibre (2 µs)</button>
+                <button type="button" className="chip" onClick={() => setRttUs(6.5)}>500 m fibre (6.5 µs)</button>
+                <button type="button" className="chip" onClick={() => setRttUs(22)}>2 km campus (22 µs)</button>
+                <button type="button" className="chip" onClick={() => setRttUs(1000)}>100 km metro (1 ms)</button>
               </div>
+              <span style={{ fontSize: 12, color: 'var(--mut)' }}>
+                PFC is hop-by-hop: headroom depends on one link&apos;s round-trip delay (wire + PHY/FEC/reaction), not whole-fabric RTT.
+              </span>
             </label>
             <label className="calc-field">
               <span>MTU (bytes): <strong>{mtu}</strong></span>
@@ -451,10 +511,13 @@ export function CalculatorsPage() {
               <div className="stat-label">Wire bandwidth-delay product (BDP)</div>
             </div>
             <div className="stat-card">
-              <div className="stat-value" style={{ color: headroomBytes > 5e6 ? 'var(--bad)' : 'var(--good)' }}>
+              <div className="stat-value" style={{ color: headroomBytes > 5e6 ? 'var(--warn)' : 'var(--good)' }}>
                 {headroomBytes >= 1e6 ? `${(headroomBytes / 1e6).toFixed(2)} MB` : `${(headroomBytes / 1000).toFixed(1)} KB`}
               </div>
-              <div className="stat-label">Minimum PFC headroom / port {headroomBytes > 5e6 ? '(impractical — use WAN CC)' : ''}</div>
+              <div className="stat-label">
+                Min. per-link PFC headroom{' '}
+                {headroomBytes > 5e6 ? '(needs deep-buffer VOQ switch or PFC-free CC)' : '(fits shallow-buffer DC port)'}
+              </div>
             </div>
             <div className="stat-card">
               <div className="stat-value">{counterWrapMs.toFixed(1)} ms</div>
