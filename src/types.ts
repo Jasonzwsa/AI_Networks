@@ -10,7 +10,6 @@ export interface ChapterNavSummary {
   readMinutes: number;
   diagramCount: number;
   quizCount: number;
-  patchCount: number;
 }
 
 export interface PartSummary {
@@ -34,7 +33,6 @@ export interface ChapterMeta {
   diagramCount: number;
   refCount: number;
   quizCount: number;
-  patchCount: number;
   headings: HeadingItem[];
 }
 
@@ -42,7 +40,6 @@ export interface ReferenceItem {
   num: number;
   label: string;
   url: string;
-  addedByAudit: boolean;
 }
 
 export interface DiagramData {
@@ -61,19 +58,10 @@ export interface DiagramData {
   edgeCount: number;
 }
 
-export interface AuditPatch {
-  id: string;
-  severity: 'error' | 'imprecision' | 'citation';
-  chapter: string;
-  summary: string;
-  appliedCount: number;
-}
-
 export interface ChapterDetail extends ChapterMeta {
   bodyHtml: string;
   diagrams: DiagramData[];
   references: ReferenceItem[];
-  patches: AuditPatch[];
 }
 
 export interface SkillsMapEntry {
@@ -81,22 +69,19 @@ export interface SkillsMapEntry {
   chapters: { slug: string; label: string }[];
 }
 
-export interface WorkbookStats {
+export interface SiteStats {
   chapters: number;
   parts: number;
   diagrams: number;
   quizQuestions: number;
   glossaryTerms: number;
   sources: number;
-  errorsFixed: number;
-  imprecisionsFixed: number;
-  citationUpgrades: number;
 }
 
 export interface Manifest {
   title: string;
   subtitle: string;
-  stats: WorkbookStats;
+  stats: SiteStats;
   heroDiagram: DiagramData;
   skillsMap: SkillsMapEntry[];
   parts: PartSummary[];
@@ -115,7 +100,6 @@ export interface QuizQuestion {
   options: string[];
   answerIndex: number;
   explanation: string;
-  duplicateOf: string | null;
 }
 
 export interface GlossaryItem {
@@ -133,7 +117,6 @@ export interface SourceItem {
   label: string;
   url: string;
   category: 'rfc' | 'paper' | 'spec' | 'vendor';
-  addedByAudit: boolean;
 }
 
 export interface SearchEntry {
@@ -144,14 +127,4 @@ export interface SearchEntry {
   part: string;
   snippet: string;
   keywords: string;
-}
-
-export interface AuditReport {
-  auditedDate: string;
-  sourceFile: string;
-  verdict: string;
-  stats: WorkbookStats;
-  patches: AuditPatch[];
-  extraChapterRefsCount: number;
-  missingMasterRfcsAdded: number;
 }

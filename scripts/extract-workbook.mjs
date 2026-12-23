@@ -1,9 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { HTML_PATCHES, EXTRA_CHAPTER_REFS, MISSING_MASTER_RFCS } from './patches.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const SOURCE_HTML = path.join(ROOT, 'AI_Networks_and_Security_Workbook_v4.html');
+const SOURCE_HTML = path.join(ROOT, 'AI_Networks_and_Security_Workbook_v5.html');
 const OUT_DIR = path.join(ROOT, 'public', 'data');
 const CH_DIR = path.join(OUT_DIR, 'chapters');
 
@@ -31,45 +30,27 @@ function stripTags(str) {
   );
 }
 
-let html = fs.readFileSync(SOURCE_HTML, 'utf8');
-
-// ---------------------------------------------------------------------------
-// 1. Apply verified factual, technical, CLI, citation & URL patches
-// ---------------------------------------------------------------------------
-const patchResults = [];
-for (const p of HTML_PATCHES) {
-  let count = 0;
-  if (p.regex) {
-    const matches = html.match(p.regex);
-    count = matches ? matches.length : 0;
-    if (count > 0) html = html.replace(p.regex, p.replace);
-  } else if (p.global) {
-    const parts = html.split(p.find);
-    count = parts.length - 1;
-    if (count > 0) html = parts.join(p.replace);
-  } else {
-    if (html.includes(p.find)) {
-      html = html.replace(p.find, p.replace);
-      count = 1;
-    }
-  }
-  patchResults.push({
-    id: p.id,
-    severity: p.severity,
-    chapter: p.chapter,
-    summary: p.summary,
-    appliedCount: count,
-  });
-  if (count === 0) {
-    console.warn(`[WARN] Patch did not match: ${p.id} (${p.chapter})`);
-  }
+function alignWebsiteWording(str) {
+  return str
+    .replace(/in the rest of this workbook/gi, 'across the rest of this website')
+    .replace(/in this workbook/gi, 'on this website')
+    .replace(/this workbook's/gi, "this website's")
+    .replace(/this workbook&#x27;s/gi, 'this website&#x27;s')
+    .replace(/the workbook's/gi, "this website's")
+    .replace(/the workbook&#x27;s/gi, 'this website&#x27;s')
+    .replace(/for this workbook/gi, 'for this website');
 }
 
-const appliedTotal = patchResults.filter((r) => r.appliedCount > 0).length;
-console.log(`Applied ${appliedTotal}/${HTML_PATCHES.length} factual/citation patches.`);
+let html = fs.readFileSync(SOURCE_HTML, 'utf8');
+
+// Standardise RFC links onto datatracker.ietf.org for consistency
+html = html.replace(
+  /https:\/\/www\.rfc-editor\.org\/rfc\/rfc(\d+)\.html/g,
+  'https://datatracker.ietf.org/doc/html/rfc$1',
+);
 
 // ---------------------------------------------------------------------------
-// 2. Extract Hero diagram & Skills Map
+// 1. Extract Hero diagram & Skills Map
 // ---------------------------------------------------------------------------
 const heroSvgMatch = html.match(/<header class="hero">[\s\S]*?(<svg class="dg"[\s\S]*?<\/svg>)[\s\S]*?<\/header>/);
 const heroSvg = heroSvgMatch ? heroSvgMatch[1] : '';
@@ -88,13 +69,12 @@ for (const row of mapHtml.matchAll(/<tr><td>([\s\S]*?)<\/td><td>([\s\S]*?)<\/td>
 }
 
 // ---------------------------------------------------------------------------
-// 3. Extract Parts & Chapters (preserving exact order)
+// 2. Extract Parts & Chapters (preserving exact order)
 // ---------------------------------------------------------------------------
 const mainStart = html.indexOf('<main>');
 const quizStart = html.indexOf('<section id="quiz">');
 const mainBody = html.slice(mainStart, quizStart);
 
-// Tokenise into parts and chapters in document order
 const tokenRe =
   /<div class="part" id="(part-[^"]+)">[\s\S]*?<h2>([\s\S]*?)<\/h2><\/div>|<section class="ch" id="ch-([^"]+)">([\s\S]*?)<\/section>/g;
 
@@ -137,7 +117,6 @@ for (const chunk of quizRawParts) {
 
 for (const m of mainBody.matchAll(tokenRe)) {
   if (m[1]) {
-    // Part heading
     currentPart = {
       id: m[1],
       index: parts.length + 1,
@@ -156,9 +135,9 @@ for (const m of mainBody.matchAll(tokenRe)) {
     const kick = kickM ? stripTags(kickM[1]) : '';
     const numberLabel = kick.split('·')[0].trim();
     const title = titleM ? stripTags(titleM[1]) : slug;
-    const lead = leadM ? stripTags(leadM[1]) : '';
+    const lead = alignWebsiteWording(leadM ? stripTags(leadM[1]) : '');
 
-    // Strip header elements (kick, h2, lead) and chapter footer (.chend)
+    // Strip header elements and chapter footer
     body = body
       .replace(/<p class="kick">[\s\S]*?<\/p>/, '')
       .replace(/<h2>[\s\S]*?<\/h2>/, '')
@@ -169,41 +148,20 @@ for (const m of mainBody.matchAll(tokenRe)) {
     const refs = [];
     const refsM = body.match(/<div class="refs">([\s\S]*?)<\/div>/);
     if (refsM) {
-      let rIdx = 0;
       for (const li of refsM[1].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)) {
-        rIdx++;
         const urlM = li[1].match(/href="(https?:\/\/[^"]+)"/);
         const label = stripTags(li[1]);
-        // Filter out known duplicate/off-topic orphan refs discovered in audit
         const url = urlM ? urlM[1] : '';
-        if (slug === 'ch-sec-threat' && url.includes('SP.800-207')) continue;
-        if (slug === 'ch-uec' && url.includes('arxiv.org/html/2508.08906')) continue;
         refs.push({
           num: refs.length + 1,
           label,
           url,
-          addedByAudit: false,
         });
       }
       body = body.replace(refsM[0], '');
     }
 
-    // Append verified extra references from audit (avoiding URL duplicates)
-    const existingUrls = new Set(refs.map((r) => r.url));
-    const extras = EXTRA_CHAPTER_REFS[`ch-${slug}`] || [];
-    for (const ex of extras) {
-      if (!existingUrls.has(ex.url)) {
-        refs.push({
-          num: refs.length + 1,
-          label: ex.label,
-          url: ex.url,
-          addedByAudit: true,
-        });
-        existingUrls.add(ex.url);
-      }
-    }
-
-    // Extract figures / SVG diagrams and replace them with clean markers
+    // Extract figures / SVG diagrams and replace with React mount markers
     const chapterDiagrams = [];
     body = body.replace(/<figure class="fig">([\s\S]*?)<\/figure>/g, (full, inner) => {
       const svgM = inner.match(/<svg class="dg"[\s\S]*?<\/svg>/);
@@ -218,7 +176,7 @@ for (const m of mainBody.matchAll(tokenRe)) {
         id: diagId,
         index: diagCounter,
         title: labelM ? decodeEntities(labelM[1]) : `${title} diagram ${chapterDiagrams.length + 1}`,
-        caption: capM ? stripTags(capM[1]) : '',
+        caption: capM ? alignWebsiteWording(stripTags(capM[1])) : '',
         viewBox: vbM ? vbM[1] : '0 0 800 320',
         svg,
         chapterSlug: slug,
@@ -234,21 +192,11 @@ for (const m of mainBody.matchAll(tokenRe)) {
       return `<div data-diagram-id="${diagId}"></div>`;
     });
 
-    // Align extracted prose references from "this workbook" to website wording
-    body = body
-      .replace(/in the rest of this workbook/g, 'across the rest of this website')
-      .replace(/in this workbook/g, 'on this website')
-      .replace(/this workbook's/g, "this website's")
-      .replace(/this workbook&#x27;s/g, 'this website&#x27;s')
-      .replace(/the workbook's/g, "this website's")
-      .replace(/the workbook&#x27;s/g, 'this website&#x27;s');
-    const cleanLead = lead
-      .replace(/in the rest of this workbook/g, 'across the rest of this website')
-      .replace(/in this workbook/g, 'on this website');
-    // Rewrite internal chapter links (#ch-xxx -> /chapter/xxx)
+    // Align wording and rewrite internal chapter links (#ch-xxx -> /chapter/xxx)
+    body = alignWebsiteWording(body);
     body = body.replace(/href="#ch-([a-z0-9-]+)"/g, 'href="/chapter/$1"');
 
-    // Extract H3 headings for "On this page" mini-TOC
+    // Extract H3 headings for "On This Page" mini-TOC
     const headings = [];
     for (const h of body.matchAll(/<h3[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/h3>/g)) {
       headings.push({
@@ -257,14 +205,9 @@ for (const m of mainBody.matchAll(tokenRe)) {
       });
     }
 
-    // Word count & reading time
     const plain = stripTags(body);
     const words = (lead + ' ' + plain).split(/\s+/).filter(Boolean).length;
     const readMinutes = Math.max(2, Math.round(words / 210));
-
-    const chapterPatches = patchResults.filter(
-      (p) => p.appliedCount > 0 && p.chapter === `ch-${slug}`,
-    );
 
     const meta = {
       slug,
@@ -272,7 +215,7 @@ for (const m of mainBody.matchAll(tokenRe)) {
       numberLabel,
       kick,
       title,
-      lead: cleanLead,
+      lead,
       partId: currentPart?.id || '',
       partTitle: currentPart?.title || '',
       readMinutes,
@@ -280,7 +223,6 @@ for (const m of mainBody.matchAll(tokenRe)) {
       diagramCount: chapterDiagrams.length,
       refCount: refs.length,
       quizCount: quizCountBySlug.get(slug) || 0,
-      patchCount: chapterPatches.length,
       headings,
     };
 
@@ -293,11 +235,9 @@ for (const m of mainBody.matchAll(tokenRe)) {
         readMinutes,
         diagramCount: chapterDiagrams.length,
         quizCount: meta.quizCount,
-        patchCount: meta.patchCount,
       });
     }
 
-    // Write individual chapter JSON for fast lazy loading
     fs.writeFileSync(
       path.join(CH_DIR, `${slug}.json`),
       JSON.stringify({
@@ -305,20 +245,18 @@ for (const m of mainBody.matchAll(tokenRe)) {
         bodyHtml: body.trim(),
         diagrams: chapterDiagrams,
         references: refs,
-        patches: chapterPatches,
       }),
     );
 
-    // Add to lightweight search index
     searchIndex.push({
       type: 'chapter',
       id: slug,
       title: `${numberLabel}: ${title}`,
       part: currentPart?.title || '',
-      snippet: cleanLead.slice(0, 220),
+      snippet: lead.slice(0, 220),
       keywords: [
         title,
-        cleanLead,
+        lead,
         headings.map((h) => h.text).join(' '),
         plain.slice(0, 1200),
       ]
@@ -329,10 +267,9 @@ for (const m of mainBody.matchAll(tokenRe)) {
 }
 
 // ---------------------------------------------------------------------------
-// 4. Extract Quiz (448 questions)
+// 3. Extract Quiz
 // ---------------------------------------------------------------------------
 const chMetaBySlug = new Map(chaptersMeta.map((c) => [c.slug, c]));
-const seenQuestions = new Map();
 const quiz = quizRawParts.map((chunk, idx) => {
   const tagEnd = chunk.indexOf('>');
   const attrs = chunk.slice(0, tagEnd);
@@ -345,36 +282,7 @@ const quiz = quizRawParts.map((chunk, idx) => {
     (o) => stripTags(o[2]),
   );
   const fbM = body.match(/<div class="fb"[^>]*><p class="verdict"><\/p><p>([\s\S]*?)<\/p>/);
-  let explanation = fbM ? stripTags(fbM[1]) : '';
-
-  // Apply verified factual & precision fixes on quiz questions/explanations
-  if (id === 'q166' && options[0]?.includes('254 or 255')) {
-    options[0] = 'That BGP packets arrive with TTL 255 (single-hop RFC 5082; or 254–255 with 1-hop tolerance)';
-    explanation =
-      'RFC 5082 (GTSM) sends with TTL 255 and accepts TTL 255 on strictly directly connected single-hop peers (or ≥ 255 − hops, e.g. 254–255 for 1-hop tolerance), blocking remote spoofing.';
-  }
-  if (id === 'q214' && options[3]?.includes('encrypts the whole payload')) {
-    options[3] = 'TACACS+ uses TCP 49, separates AAA, and authorises per command (legacy body is MD5-obfuscated; use TLS 1.3 per RFC 9887)';
-    explanation =
-      'TACACS+ runs on TCP 49 and separates authentication, authorisation and accounting with per-command authorisation. Per RFC 8907 §10.1, legacy TACACS+ only MD5-obfuscates the body (no integrity protection), so modern deployments wrap it in TLS 1.3 (RFC 9887, TCP 300) or IPsec.';
-  }
-  if (id === 'q229' && explanation.includes('rnr_nak_retry_err')) {
-    explanation =
-      "The receiver returns an RNR NAK and the sender retries (recoverable RNR NAKs received are counted in rnr_nak_retry_err); if the RNR retry limit runs out, the sender's QP fails to Error state with completion status IBV_WC_RNR_RETRY_EXC_ERR.";
-  }
-  if (id === 'q405' && options[0]?.includes('over RDMA')) {
-    options[0] = 'Moves data directly between storage and GPU memory (local NVMe PCIe DMA or remote RDMA), bypassing the CPU';
-    explanation =
-      'GPUDirect Storage enables direct DMA between GPU memory and local NVMe drives or remote RDMA / NVMe-oF storage, bypassing host CPU bounce buffers.';
-  }
-  if (id === 'q401' && explanation.includes('L2/L3')) {
-    explanation =
-      'ESUN defines Ethernet link/L2 switching and lossless foundations for scale-up networking (dropping the IP header in ESUN 1.0).';
-  }
-
-  const normQ = question.toLowerCase().trim();
-  const duplicateOf = seenQuestions.has(normQ) ? seenQuestions.get(normQ) : null;
-  if (!duplicateOf) seenQuestions.set(normQ, id);
+  const explanation = fbM ? stripTags(fbM[1]) : '';
 
   const chInfo = chMetaBySlug.get(ch);
   return {
@@ -389,12 +297,11 @@ const quiz = quizRawParts.map((chunk, idx) => {
     options,
     answerIndex,
     explanation,
-    duplicateOf,
   };
 });
 
 // ---------------------------------------------------------------------------
-// 5. Extract Glossary (385 terms)
+// 4. Extract Glossary
 // ---------------------------------------------------------------------------
 const glossStart = html.indexOf('<section id="glossary">');
 const glossEnd = html.indexOf('</section>', glossStart);
@@ -421,7 +328,7 @@ const glossary = [...glossHtml.matchAll(/<div class="gi"[^>]*><dt>([\s\S]*?)<\/d
 );
 
 // ---------------------------------------------------------------------------
-// 6. Extract & Deduplicate Master Sources + Add Missing Inline RFCs
+// 5. Extract & Deduplicate Master Sources
 // ---------------------------------------------------------------------------
 const srcStart = html.indexOf('<section id="sources"');
 const srcEnd = html.indexOf('</section>', srcStart);
@@ -443,7 +350,6 @@ function canonicalKey(url) {
     .replace('https://arxiv.org/pdf/', 'https://arxiv.org/abs/')
     .replace('https://arxiv.org/html/', 'https://arxiv.org/abs/')
     .replace(/v\d+$/, '');
-  // Deduplicate Llama 3 Meta page vs arXiv
   if (norm === 'https://arxiv.org/abs/2407.21783') return 'llama3-herd';
   if (norm === 'https://ai.meta.com/research/publications/the-llama-3-herd-of-models') return 'llama3-herd';
   return norm.toLowerCase();
@@ -464,50 +370,19 @@ for (const li of srcHtml.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)) {
       label,
       url,
       category: classifySource(url, label),
-      addedByAudit: false,
     });
-  }
-}
-
-// Add missing inline RFCs & key audited papers to master sources
-for (const [num, title] of MISSING_MASTER_RFCS) {
-  const url = `https://datatracker.ietf.org/doc/html/rfc${num}`;
-  const key = canonicalKey(url);
-  if (!sourceByKey.has(key)) {
-    sourceByKey.set(key, {
-      id: `src-${sourceByKey.size + 1}`,
-      label: `RFC ${num}: ${title}`,
-      url,
-      category: 'rfc',
-      addedByAudit: true,
-    });
-  }
-}
-
-for (const refs of Object.values(EXTRA_CHAPTER_REFS)) {
-  for (const r of refs) {
-    const key = canonicalKey(r.url);
-    if (!sourceByKey.has(key)) {
-      sourceByKey.set(key, {
-        id: `src-${sourceByKey.size + 1}`,
-        label: r.label,
-        url: r.url,
-        category: classifySource(r.url, r.label),
-        addedByAudit: true,
-      });
-    }
   }
 }
 
 const sources = [...sourceByKey.values()].sort((a, b) => a.label.localeCompare(b.label));
 
 // ---------------------------------------------------------------------------
-// 7. Write all JSON data bundles
+// 6. Write JSON data bundles
 // ---------------------------------------------------------------------------
 const manifest = {
   title: 'AI Networks & Network Security',
   subtitle:
-    'This website aims to cover as much information as possible to build a strong, vendor-neutral understanding of AI networks and network security — from how neural networks learn to GPU fabrics, RDMA, RoCEv2, InfiniBand, Ultra Ethernet 1.1, routing, Linux internals, adversarial security, hardware attestation, and cluster delivery.',
+    'This website aims to cover as much information as possible to build a strong, vendor-neutral understanding of AI networks and network security — from how neural networks learn to GPU fabrics, RDMA, RoCEv2, InfiniBand, Ultra Ethernet 1.1, routing, streaming telemetry, Linux internals, adversarial security, hardware attestation, and cluster delivery.',
   stats: {
     chapters: chaptersMeta.length,
     parts: parts.length,
@@ -515,9 +390,6 @@ const manifest = {
     quizQuestions: quiz.length,
     glossaryTerms: glossary.length,
     sources: sources.length,
-    errorsFixed: patchResults.filter((p) => p.severity === 'error' && p.appliedCount > 0).length,
-    imprecisionsFixed: patchResults.filter((p) => p.severity === 'imprecision' && p.appliedCount > 0).length,
-    citationUpgrades: patchResults.filter((p) => p.severity === 'citation' && p.appliedCount > 0).length,
   },
   heroDiagram: allDiagrams[0],
   skillsMap,
@@ -525,18 +397,6 @@ const manifest = {
   chapters: chaptersMeta,
 };
 
-const auditData = {
-  auditedDate: '2026-12-23',
-  sourceFile: 'AI_Networks_and_Security_Workbook_v4.html',
-  verdict:
-    'High technical accuracy with zero fabricated RFCs, arXiv IDs, or vendor URLs, and 448/448 verified quiz answer keys. Following dual-review cross-verification against primary RFCs and vendor manuals, 9 confirmed factual/math errors (plus 2 matching quiz cards Q214 & Q229), 21 technical precision refinements, and citation/URL hygiene improvements have been applied.',
-  stats: manifest.stats,
-  patches: patchResults,
-  extraChapterRefsCount: Object.values(EXTRA_CHAPTER_REFS).reduce((acc, a) => acc + a.length, 0),
-  missingMasterRfcsAdded: MISSING_MASTER_RFCS.length,
-};
-
-// Also index glossary & diagrams in searchIndex
 for (const g of glossary) {
   searchIndex.push({
     type: 'glossary',
@@ -565,12 +425,11 @@ fs.writeFileSync(path.join(OUT_DIR, 'quiz.json'), JSON.stringify(quiz));
 fs.writeFileSync(path.join(OUT_DIR, 'glossary.json'), JSON.stringify(glossary));
 fs.writeFileSync(path.join(OUT_DIR, 'sources.json'), JSON.stringify(sources));
 fs.writeFileSync(path.join(OUT_DIR, 'search-index.json'), JSON.stringify(searchIndex));
-fs.writeFileSync(path.join(OUT_DIR, 'audit.json'), JSON.stringify(auditData, null, 2));
 
-console.log('Extraction complete:');
+console.log('Extraction complete (v5):');
 console.log(`  Parts: ${parts.length}, Chapters: ${chaptersMeta.length}`);
 console.log(`  Diagrams: ${allDiagrams.length}`);
 console.log(`  Quiz questions: ${quiz.length}`);
 console.log(`  Glossary terms: ${glossary.length}`);
-console.log(`  Master sources (deduplicated + enriched): ${sources.length}`);
+console.log(`  Master sources: ${sources.length}`);
 console.log(`  Search index entries: ${searchIndex.length}`);

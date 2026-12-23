@@ -104,8 +104,8 @@ export function QuizPage() {
         <p className="page-kicker">Interactive Assessment</p>
         <h1 className="page-title">Quiz Studio ({questions.length} Questions)</h1>
         <p className="page-sub">
-          Every answer key and explanation has been verified across all 71 chapters. Filter by part, chapter, or status,
-          or launch a shuffled quick drill. Progress stays saved in your browser.
+          Multiple-choice questions across all 71 chapters. Filter by part, chapter, or status, or launch a shuffled
+          quick drill. Your progress stays saved in your browser.
         </p>
       </div>
 
@@ -270,11 +270,6 @@ export function QuizPage() {
                   >
                     <BookOpen size={12} /> {q.chapterNumber}: {q.chapterTitle}
                   </Link>
-                  {q.duplicateOf && (
-                    <span className="badge badge-warn" title={`Also appears as ${q.duplicateOf.toUpperCase()}`}>
-                      Similar to {q.duplicateOf.toUpperCase()}
-                    </span>
-                  )}
                 </div>
 
                 <button

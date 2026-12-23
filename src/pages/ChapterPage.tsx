@@ -10,7 +10,6 @@ import {
   HelpCircle,
   Library,
   Network,
-  ShieldCheck,
 } from 'lucide-react';
 import { useWorkbook } from '../context/WorkbookContext';
 import type { ChapterDetail } from '../types';
@@ -169,25 +168,6 @@ export function ChapterPage() {
           {chapter.lead && <p className="chapter-lead">{chapter.lead}</p>}
         </header>
 
-        {chapter.patches.length > 0 && (
-          <details className="audit-banner">
-            <summary>
-              <ShieldCheck size={16} />
-              <span>
-                Verified Audit Updates applied to this chapter ({chapter.patches.length}{' '}
-                {chapter.patches.length === 1 ? 'refinement' : 'refinements'})
-              </span>
-            </summary>
-            <ul>
-              {chapter.patches.map((p) => (
-                <li key={p.id}>
-                  <strong>[{p.severity.toUpperCase()}]</strong> {p.summary}
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
-
         <ChapterContent
           bodyHtml={chapter.bodyHtml}
           diagrams={chapter.diagrams}
@@ -209,11 +189,6 @@ export function ChapterPage() {
                     </a>
                   ) : (
                     <span>{ref.label}</span>
-                  )}
-                  {ref.addedByAudit && (
-                    <span className="badge badge-good" style={{ marginLeft: 8, fontSize: 10.5 }}>
-                      Added in audit
-                    </span>
                   )}
                 </li>
               ))}

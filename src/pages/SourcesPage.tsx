@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ExternalLink, Search, ShieldCheck } from 'lucide-react';
+import { ExternalLink, Search } from 'lucide-react';
 import { useWorkbook } from '../context/WorkbookContext';
 import type { SourceItem } from '../types';
 
@@ -41,11 +41,11 @@ export function SourcesPage() {
   return (
     <div className="page-wrap">
       <div className="page-header">
-        <p className="page-kicker">Verified Bibliography</p>
+        <p className="page-kicker">Bibliography</p>
         <h1 className="page-title">Primary Sources ({sources.length})</h1>
         <p className="page-sub">
-          Deduplicated, RFC-standardized master bibliography across all 71 chapters, enriched with previously omitted
-          inline RFCs and canonical primary papers identified during the audit.
+          Standards, IETF RFCs, academic papers, open specifications, and engineering documentation referenced across
+          all 71 chapters.
         </p>
       </div>
 
@@ -108,11 +108,6 @@ export function SourcesPage() {
             </div>
             <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
               <span className="badge">{s.category.toUpperCase()}</span>
-              {s.addedByAudit && (
-                <span className="badge badge-good">
-                  <ShieldCheck size={11} /> Added in audit
-                </span>
-              )}
             </div>
           </div>
         ))}

@@ -8,12 +8,12 @@ This website aims to cover as much information as possible to build a strong, ve
 - **Interactive Diagram Studio (43 SVG diagrams)**: Live **Animate Flow** toggle with speed controls (`0.5×`, `1×`, `2×`), element inspection mode, zoom controls, fullscreen lightbox, and a dedicated `/diagrams` gallery architected for bespoke protocol animations in future iterations.
 - **Quiz Studio (448 verified questions)**: Filter by part, chapter, status (`Unanswered`, `Wrong`, `Correct`, `Flagged`), or launch shuffled 10/25-question drills with persistent browser progress.
 - **Glossary (385 terms)** with A–Z jump bar, instant filtering, and direct chapter links.
-- **Verified Primary Sources (208 sources)** deduplicated and standardised on `datatracker.ietf.org`, plus an interactive `/audit` page documenting all factual, CLI, math, and reference refinements applied during extraction.
+- **Primary Sources** across IETF RFCs, academic papers, open specifications, and vendor engineering documentation.
 
 ## Local Development
 ```bash
 npm install
-npm run extract   # Parses AI_Networks_and_Security_Workbook_v4.html + applies verified audit patches
+npm run extract   # Parses AI_Networks_and_Security_Workbook_v5.html into lazy-loaded JSON bundles
 npm run dev       # Starts Vite dev server
 ```
 

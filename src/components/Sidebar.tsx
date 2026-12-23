@@ -20,7 +20,6 @@ const MOBILE_LINKS = [
   { to: '/quiz', label: 'Quiz' },
   { to: '/glossary', label: 'Glossary' },
   { to: '/sources', label: 'Sources' },
-  { to: '/audit', label: 'Audit' },
 ];
 
 export function Sidebar() {

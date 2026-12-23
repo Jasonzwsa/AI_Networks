@@ -6,7 +6,6 @@ import {
   HelpCircle,
   BookMarked,
   Library,
-  ShieldCheck,
   Search,
   Sun,
   Moon,
@@ -23,7 +22,6 @@ const NAV_ITEMS = [
   { to: '/quiz', label: 'Quiz', icon: HelpCircle },
   { to: '/glossary', label: 'Glossary', icon: BookMarked },
   { to: '/sources', label: 'Sources', icon: Library },
-  { to: '/audit', label: 'Audit', icon: ShieldCheck },
 ];
 
 export function TopNav() {
@@ -48,7 +46,6 @@ export function TopNav() {
             <Network size={18} strokeWidth={2.4} />
           </span>
           <span>AI Networks</span>
-          <span className="brand-badge">Verified</span>
         </Link>
       </div>
 

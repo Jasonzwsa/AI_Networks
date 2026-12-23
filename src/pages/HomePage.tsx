@@ -1,13 +1,12 @@
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  BookMarked,
   BookOpen,
   CheckCircle2,
   Compass,
   HelpCircle,
   Network,
-  ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import { useWorkbook } from '../context/WorkbookContext';
 import { InteractiveDiagram } from '../components/InteractiveDiagram';
@@ -26,9 +25,9 @@ export function HomePage() {
     <div className="page-wrap">
       <section className="hero-grid">
         <div>
-          <span className="badge badge-good">
-            <ShieldCheck size={13} />
-            <span>Fact-checked &amp; Reference-verified · Dec 2026</span>
+          <span className="badge badge-brand">
+            <Network size={13} />
+            <span>Vendor-neutral AI Infrastructure &amp; Security Reference</span>
           </span>
           <h1 className="hero-title">{manifest.title}</h1>
           <p className="page-sub" style={{ marginTop: 0 }}>
@@ -76,9 +75,9 @@ export function HomePage() {
                 {stats.quizQuestions} quiz answered
               </div>
             </div>
-            <Link to="/audit" className="btn btn-sm">
-              <Sparkles size={13} />
-              <span>View Audit ({stats.errorsFixed} errors fixed)</span>
+            <Link to="/glossary" className="btn btn-sm">
+              <BookMarked size={13} />
+              <span>Browse Glossary ({stats.glossaryTerms})</span>
             </Link>
           </div>
         </div>
@@ -101,7 +100,7 @@ export function HomePage() {
         </div>
         <div className="stat-card">
           <div className="stat-value">{stats.quizQuestions}</div>
-          <div className="stat-label">Verified quiz questions</div>
+          <div className="stat-label">Practice quiz questions</div>
         </div>
         <div className="stat-card">
           <div className="stat-value">{stats.glossaryTerms}</div>
@@ -109,7 +108,7 @@ export function HomePage() {
         </div>
         <div className="stat-card">
           <div className="stat-value">{stats.sources}</div>
-          <div className="stat-label">Verified primary sources</div>
+          <div className="stat-label">Referenced primary sources</div>
         </div>
       </section>
 

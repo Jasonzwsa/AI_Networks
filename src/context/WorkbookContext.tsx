@@ -1,6 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type {
-  AuditReport,
   ChapterDetail,
   DiagramData,
   GlossaryItem,
@@ -43,7 +42,6 @@ interface WorkbookContextValue {
   loadDiagrams: () => Promise<DiagramData[]>;
   loadSources: () => Promise<SourceItem[]>;
   loadSearchIndex: () => Promise<SearchEntry[]>;
-  loadAudit: () => Promise<AuditReport>;
 }
 
 const WorkbookContext = createContext<WorkbookContextValue | null>(null);
@@ -109,7 +107,6 @@ export function WorkbookProvider({ children }: { children: React.ReactNode }) {
   const diagramsCache = useRef<DiagramData[] | null>(null);
   const sourcesCache = useRef<SourceItem[] | null>(null);
   const searchCache = useRef<SearchEntry[] | null>(null);
-  const auditCache = useRef<AuditReport | null>(null);
 
   useEffect(() => {
     fetch('/data/manifest.json')
@@ -320,14 +317,6 @@ export function WorkbookProvider({ children }: { children: React.ReactNode }) {
     return data;
   }, []);
 
-  const loadAudit = useCallback(async (): Promise<AuditReport> => {
-    if (auditCache.current) return auditCache.current;
-    const res = await fetch('/data/audit.json');
-    const data: AuditReport = await res.json();
-    auditCache.current = data;
-    return data;
-  }, []);
-
   const value = useMemo<WorkbookContextValue>(
     () => ({
       manifest,
@@ -360,7 +349,6 @@ export function WorkbookProvider({ children }: { children: React.ReactNode }) {
       loadDiagrams,
       loadSources,
       loadSearchIndex,
-      loadAudit,
     }),
     [
       manifest,
@@ -391,7 +379,6 @@ export function WorkbookProvider({ children }: { children: React.ReactNode }) {
       loadDiagrams,
       loadSources,
       loadSearchIndex,
-      loadAudit,
     ],
   );
 
