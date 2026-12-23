@@ -11,6 +11,7 @@ import { DiagramsPage } from './pages/DiagramsPage';
 import { QuizPage } from './pages/QuizPage';
 import { GlossaryPage } from './pages/GlossaryPage';
 import { SourcesPage } from './pages/SourcesPage';
+import { CalculatorsPage } from './pages/CalculatorsPage';
 
 function AppShell() {
   const { loading, error, toast } = useWorkbook();
@@ -46,6 +47,7 @@ function AppShell() {
             <Route path="/quiz" element={<QuizPage />} />
             <Route path="/glossary" element={<GlossaryPage />} />
             <Route path="/sources" element={<SourcesPage />} />
+            <Route path="/calculators" element={<CalculatorsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           <Footer />

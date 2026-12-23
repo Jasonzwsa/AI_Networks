@@ -367,8 +367,10 @@ function classifySource(url, text) {
   if (/datatracker\.ietf\.org|rfc-editor\.org|\bRFC\s+\d+/i.test(url + ' ' + text)) return 'rfc';
   if (/arxiv\.org|doi\.org|usenix\.org|sigcomm|cs\.fsu\.edu|pmc\.ncbi\.nlm\.nih\.gov|paperieee|csail\.mit\.edu|deeplearningbook|rand\.org|cset|ox\.ac\.uk|iaps\.ai|batteringram/i.test(url + ' ' + text))
     return 'paper';
-  if (/opencompute\.org|ultraethernet\.org|mpi-forum\.org|ualinkconsortium|infinibandta|oiforum|nist\.gov|trustedcomputinggroup|dmtf\.org|ieee|chipsalliance|mlcommons|infragraph|cisa\.gov|pmi\.org/i.test(url))
+  if (/opencompute\.org|ultraethernet\.org|mpi-forum\.org|ualinkconsortium|infinibandta|oiforum|nist\.gov|trustedcomputinggroup|dmtf\.org|ieee|chipsalliance|mlcommons|infragraph|cisa\.gov|pmi\.org|ashrae\.org|kubernetes\.io|kueue\.sigs\.k8s\.io/i.test(url))
     return 'spec';
+  if (/servethehome\.com|nextplatform\.com|semianalysis\.com|datacenterdynamics\.com|theregister\.com|sdxcentral\.com|networkworld\.com|globenewswire\.com|businesswire\.com|prnewswire\.com/i.test(url))
+    return 'press';
   return 'vendor';
 }
 

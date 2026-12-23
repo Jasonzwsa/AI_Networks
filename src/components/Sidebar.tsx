@@ -19,6 +19,7 @@ const MOBILE_LINKS = [
   { to: '/', label: 'Overview' },
   { to: '/skills', label: 'Skills' },
   { to: '/diagrams', label: 'Diagrams' },
+  { to: '/calculators', label: 'Calculators' },
   { to: '/quiz', label: 'Quiz' },
   { to: '/glossary', label: 'Glossary' },
   { to: '/sources', label: 'Sources' },
@@ -129,7 +130,7 @@ export function Sidebar() {
             <input
               type="text"
               className="sidebar-filter-input"
-              placeholder="Filter 72 chapters…"
+              placeholder={`Filter ${manifest?.stats.chapters ?? ''} chapters…`}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Filter chapters"

@@ -104,7 +104,7 @@ export function QuizPage() {
         <p className="page-kicker">Interactive Assessment</p>
         <h1 className="page-title">Quiz Studio ({questions.length} Questions)</h1>
         <p className="page-sub">
-          Multiple-choice questions across all 72 chapters. Filter by part, chapter, or status, or launch a shuffled
+          Multiple-choice questions across all {manifest?.stats.chapters ?? ''} chapters. Filter by part, chapter, or status, or launch a shuffled
           quick drill. Your progress stays saved in your browser.
         </p>
       </div>

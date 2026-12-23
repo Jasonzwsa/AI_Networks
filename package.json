@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "An interactive website covering AI networks and network security in depth (72 chapters, 48 interactive diagrams, 486 quiz questions, 410 glossary terms).",
+  "description": "An interactive website covering AI networks and network security in depth (76 chapters, 52 interactive diagrams, 503 quiz questions, 426 glossary terms, plus live engineering calculators).",
   "scripts": {
     "extract": "node scripts/extract-workbook.mjs",
     "dev": "vite",

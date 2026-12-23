@@ -10,18 +10,22 @@ const FONT_CSS =
   'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap';
 const SHELL = '/index.html';
 
-// Install: download every page, chapter and asset of this version, so the whole site works offline.
+// Install: download every page, chapter and asset in small concurrent batches so first-load bandwidth stays responsive.
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE);
-      await Promise.all(
-        PRECACHE.map(async (url) => {
-          const res = await fetch(new Request(url, { cache: 'reload' }));
-          if (!res.ok) throw new Error(`Precache failed for ${url}: ${res.status}`);
-          await cache.put(url, res);
-        }),
-      );
+      const BATCH_SIZE = 8;
+      for (let i = 0; i < PRECACHE.length; i += BATCH_SIZE) {
+        const chunk = PRECACHE.slice(i, i + BATCH_SIZE);
+        await Promise.all(
+          chunk.map(async (url) => {
+            const res = await fetch(new Request(url, { cache: 'reload' }));
+            if (!res.ok) throw new Error(`Precache failed for ${url}: ${res.status}`);
+            await cache.put(url, res);
+          }),
+        );
+      }
       try {
         await cacheFonts();
       } catch {

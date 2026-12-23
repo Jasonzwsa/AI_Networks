@@ -5,7 +5,7 @@ import { useWorkbook } from '../context/WorkbookContext';
 import type { SearchEntry } from '../types';
 
 export function CommandPalette() {
-  const { searchOpen, setSearchOpen, loadSearchIndex } = useWorkbook();
+  const { manifest, searchOpen, setSearchOpen, loadSearchIndex } = useWorkbook();
   const [entries, setEntries] = useState<SearchEntry[]>([]);
   const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<'all' | 'chapter' | 'glossary' | 'diagram'>('all');
@@ -93,7 +93,7 @@ export function CommandPalette() {
             ref={inputRef}
             type="text"
             className="cmd-input"
-            placeholder="Search 72 chapters, 410 glossary terms, 48 diagrams (e.g. RoCEv2, RFC 7938, UEC, PFC)…"
+            placeholder={`Search ${manifest?.stats.chapters ?? ''} chapters, ${manifest?.stats.glossaryTerms ?? ''} glossary terms, ${manifest?.stats.diagrams ?? ''} diagrams (e.g. RoCEv2, RFC 7938, UEC, PFC)…`}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />

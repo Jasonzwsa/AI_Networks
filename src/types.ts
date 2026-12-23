@@ -121,7 +121,7 @@ export interface SourceItem {
   id: string;
   label: string;
   url: string;
-  category: 'rfc' | 'paper' | 'spec' | 'vendor';
+  category: 'rfc' | 'paper' | 'spec' | 'vendor' | 'press';
 }
 
 export interface SearchEntry {

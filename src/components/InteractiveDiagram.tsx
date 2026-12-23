@@ -37,7 +37,8 @@ function enhanceSvgWithPackets(rawSvg: string, animated: boolean, speed: number)
   type Edge = { path: string; kind: 'hl' | 'ln' | 'lm'; priority: number };
   const edges: Edge[] = [];
 
-  // Extract <line> elements with edge classes
+  // Extract <line> elements with edge classes (skipping pure layout divider lines)
+  const vbWidth = Number(rawSvg.match(/viewBox="\s*[\d.-]+\s+[\d.-]+\s+([\d.]+)/)?.[1] || 800);
   for (const m of rawSvg.matchAll(/<line\b([^>]*)\/>/g)) {
     const attrs = m[1];
     const cls = attrs.match(/class="([^"]+)"/)?.[1] || '';
@@ -46,8 +47,15 @@ function enhanceSvgWithPackets(rawSvg: string, animated: boolean, speed: number)
     const x2 = attrs.match(/x2="([^"]+)"/)?.[1];
     const y2 = attrs.match(/y2="([^"]+)"/)?.[1];
     if (!x1 || !y1 || !x2 || !y2) continue;
-    const len = Math.hypot(Number(x2) - Number(x1), Number(y2) - Number(y1));
+    const dx = Math.abs(Number(x2) - Number(x1));
+    const dy = Math.abs(Number(y2) - Number(y1));
+    const len = Math.hypot(dx, dy);
     if (len < 18) continue;
+
+    // Skip long unarrowed horizontal/vertical dashed/dotted structural separator lines (e.g. Ch 27 divider)
+    const hasArrow = /marker-(end|start)=/.test(attrs);
+    const isDivider = !hasArrow && /\blm\b/.test(cls) && /\b(dash|dot)\b/.test(cls) && (dy < 2 && dx > vbWidth * 0.55);
+    if (isDivider) continue;
 
     if (/\bhl\b/.test(cls)) {
       edges.push({ path: `M ${x1} ${y1} L ${x2} ${y2}`, kind: 'hl', priority: 1 });

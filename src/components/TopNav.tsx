@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   Download,
   WifiOff,
+  Calculator,
 } from 'lucide-react';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -24,6 +25,7 @@ const NAV_ITEMS = [
   { to: '/', label: 'Overview', icon: BookOpen, end: true },
   { to: '/skills', label: 'Skills Map', icon: Compass },
   { to: '/diagrams', label: 'Diagrams', icon: Network },
+  { to: '/calculators', label: 'Calculators', icon: Calculator },
   { to: '/quiz', label: 'Quiz', icon: HelpCircle },
   { to: '/glossary', label: 'Glossary', icon: BookMarked },
   { to: '/sources', label: 'Sources', icon: Library },
@@ -31,7 +33,7 @@ const NAV_ITEMS = [
 
 export function TopNav() {
   const { manifest, theme, toggleTheme, readChapters, sidebarOpen, setSidebarOpen, setSearchOpen } = useWorkbook();
-  const totalChapters = manifest?.stats.chapters ?? 72;
+  const totalChapters = manifest?.stats.chapters ?? 76;
   const readCount = readChapters.size;
   const { canInstall, install } = useInstallPrompt();
   const online = useOnline();

@@ -3,6 +3,7 @@ import {
   ArrowRight,
   BookMarked,
   BookOpen,
+  Calculator,
   CheckCircle2,
   Compass,
   HelpCircle,
@@ -53,6 +54,10 @@ export function HomePage() {
             <Link to="/diagrams" className="btn">
               <Network size={16} />
               <span>Diagrams ({stats.diagrams})</span>
+            </Link>
+            <Link to="/calculators" className="btn">
+              <Calculator size={16} />
+              <span>Calculators</span>
             </Link>
           </div>
 
@@ -116,7 +121,7 @@ export function HomePage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 16 }}>
           <div>
             <p className="page-kicker">Curriculum</p>
-            <h2 style={{ margin: 0, fontSize: 24, fontWeight: 800 }}>All 16 Parts</h2>
+            <h2 style={{ margin: 0, fontSize: 24, fontWeight: 800 }}>All {stats.parts} Parts</h2>
           </div>
           <Link to="/skills" className="text-btn">
             Browse by skill area →

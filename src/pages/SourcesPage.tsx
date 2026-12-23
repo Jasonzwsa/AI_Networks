@@ -4,7 +4,7 @@ import { ExternalLink, Search } from 'lucide-react';
 import { useWorkbook } from '../context/WorkbookContext';
 import type { SourceItem } from '../types';
 
-type Cat = 'all' | 'rfc' | 'paper' | 'spec' | 'vendor';
+type Cat = 'all' | 'rfc' | 'paper' | 'spec' | 'vendor' | 'press';
 
 const CAT_LABELS: Record<Cat, string> = {
   all: 'All Sources',
@@ -12,6 +12,7 @@ const CAT_LABELS: Record<Cat, string> = {
   paper: 'Academic Papers & arXiv',
   spec: 'Specs & Internet-Drafts (UEC / OCP / MPI / IETF)',
   vendor: 'Vendor Docs & Engineering Blogs',
+  press: 'Press & Analyst Reports',
 };
 
 export function SourcesPage() {
@@ -34,7 +35,7 @@ export function SourcesPage() {
   }, [location.hash, sources.length]);
 
   const counts = useMemo(() => {
-    const map: Record<Cat, number> = { all: sources.length, rfc: 0, paper: 0, spec: 0, vendor: 0 };
+    const map: Record<Cat, number> = { all: sources.length, rfc: 0, paper: 0, spec: 0, vendor: 0, press: 0 };
     for (const s of sources) map[s.category]++;
     return map;
   }, [sources]);
@@ -55,7 +56,7 @@ export function SourcesPage() {
         <h1 className="page-title">Primary Sources ({sources.length})</h1>
         <p className="page-sub">
           Standards, IETF RFCs, academic papers, open specifications, and engineering documentation referenced across
-          all 72 chapters.
+          all {manifest?.stats.chapters ?? ''} chapters.
         </p>
       </div>
 
