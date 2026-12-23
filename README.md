@@ -3,11 +3,11 @@
 This website aims to cover as much information as possible to build a strong, vendor-neutral understanding of AI networks and network security. Built with Node.js (React + TypeScript + Vite) and pre-configured for continuous deployment on Netlify.
 
 ## What's Inside
-- **76 chapters across 16 parts** (Primers P1–P3 + Chapters 1–73, including Rack-scale Power & Liquid Cooling, Multi-tenant GPU Cloud Security, Scale-Across WAN Fabrics, and Kubernetes/Slurm AI Orchestration) with lazy-loaded JSON data for fast initial load.
+- **77 chapters across 16 parts** (Primers P1–P3 + Chapters 1–74, including Rack-scale Power & Liquid Cooling, Multi-tenant GPU Cloud Security, Scale-Across WAN Fabrics, Kubernetes/Slurm AI Orchestration, and an AWS SRD & EFA deep dive) with lazy-loaded JSON data for fast initial load.
 - **Better menus & navigation**: Sticky top bar, collapsible multi-part sidebar with per-part progress bars and filter chips (`All`, `Unread`, `Saved`, `Diagrams`), live right-rail **On This Page** scroll-spy TOC, and instant **`Ctrl+K` / `/` Command Palette** search across chapters, glossary terms, and diagrams.
-- **Interactive Diagram Studio (52 SVG diagrams)**: Live **Animate Flow** toggle with speed controls (`0.5×`, `1×`, `2×`), element inspection mode, zoom controls, fullscreen lightbox, 6 bespoke protocol simulators, and a dedicated `/diagrams` gallery.
+- **Interactive Diagram Studio (53 SVG diagrams)**: Live **Animate Flow** toggle with speed controls (`0.5×`, `1×`, `2×`), element inspection mode, zoom controls, fullscreen lightbox, 6 bespoke protocol simulators, and a dedicated `/diagrams` gallery.
 - **Engineering Calculators (`/calculators`)**: Four live interactive calculators covering Clos Fabric Sizing, Collectives & Ring AllReduce (`algbw`/`busbw`), LLM Memory / KV Cache / Decode Speed, and RoCEv2 BDP / PFC Headroom / `NCCL_IB_TC` DSCP conversion.
-- **Quiz Studio (503 verified questions)**: Filter by part, chapter, status (`Unanswered`, `Wrong`, `Correct`, `Flagged`), or launch shuffled 10/25-question drills with persistent browser progress.
+- **Quiz Studio (507 verified questions)**: Filter by part, chapter, status (`Unanswered`, `Wrong`, `Correct`, `Flagged`), or launch shuffled 10/25-question drills with persistent browser progress.
 - **Glossary (425 terms)** with A–Z jump bar, instant filtering, and direct chapter links.
 - **Primary Sources (286 references)** categorized across IETF RFCs, academic papers, open specifications, vendor engineering documentation, and press/analyst reports.
 
