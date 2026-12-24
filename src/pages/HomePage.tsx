@@ -6,6 +6,7 @@ import {
   Calculator,
   CheckCircle2,
   Compass,
+  ExternalLink,
   HelpCircle,
   Network,
 } from 'lucide-react';
@@ -85,6 +86,20 @@ export function HomePage() {
               <span>Browse Glossary ({stats.glossaryTerms})</span>
             </Link>
           </div>
+
+          <p style={{ margin: '12px 0 0', fontSize: 13, color: 'var(--mut)', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <span>Open-source project (MIT / CC BY-SA 4.0)</span>
+            <span aria-hidden="true">·</span>
+            <a
+              href="https://www.netlify.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="netlify-credit"
+            >
+              This site is powered by Netlify
+              <ExternalLink size={12} />
+            </a>
+          </p>
         </div>
 
         <div>
